@@ -21,11 +21,11 @@ export function PlayerCard({ member, playerIndex, questsThisWeek }: Props) {
       </View>
 
       <Text style={styles.emoji}>{member.emoji}</Text>
-      <Text style={styles.name}>{member.name}</Text>
+      <Text style={styles.name}>{member.name.toUpperCase()}</Text>
 
       <View style={styles.levelRow}>
         <Text style={styles.levelEmoji}>{level.emoji}</Text>
-        <Text style={styles.levelText}>Lv.{level.number} {level.title}</Text>
+        <Text style={styles.levelText}>{level.title}</Text>
       </View>
 
       <View style={styles.xpTrack}>
@@ -34,7 +34,7 @@ export function PlayerCard({ member, playerIndex, questsThisWeek }: Props) {
       <Text style={styles.xpLabel}>{xpDisplay}</Text>
 
       <Text style={styles.quests}>
-        {questsThisWeek} quête{questsThisWeek !== 1 ? 's' : ''} cette semaine
+        {questsThisWeek} quête{questsThisWeek !== 1 ? 's' : ''}
       </Text>
     </View>
   );
@@ -44,47 +44,48 @@ const styles = StyleSheet.create({
   card: {
     flex: 1,
     backgroundColor: colors.card,
-    borderRadius: 20,
+    borderRadius: 16,
     padding: 14,
     alignItems: 'center',
-    shadowColor: '#000',
-    shadowOpacity: 0.06,
-    shadowRadius: 8,
-    elevation: 2,
-    borderWidth: 1.5,
+    borderWidth: 2,
     borderColor: colors.border,
+    shadowColor: colors.text,
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    shadowOffset: { width: 2, height: 4 },
+    elevation: 4,
   },
   playerBadge: {
     position: 'absolute',
-    top: 10,
-    right: 10,
+    top: 10, right: 10,
     backgroundColor: colors.secondaryLight,
-    borderRadius: 8,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
+    borderRadius: 6,
+    paddingHorizontal: 6, paddingVertical: 2,
+    borderWidth: 1, borderColor: colors.secondary,
   },
   playerBadgeText: {
-    fontSize: 10,
-    fontWeight: '800',
-    color: colors.secondary,
+    fontSize: 10, fontWeight: '800',
+    color: colors.secondary, letterSpacing: 1,
   },
-  emoji: { fontSize: 32, marginBottom: 4 },
-  name: { fontSize: 14, fontWeight: '700', color: colors.text, marginBottom: 6 },
+  emoji: { fontSize: 34, marginBottom: 6 },
+  name: {
+    fontSize: 12, fontWeight: '800',
+    color: colors.text, letterSpacing: 1.5,
+    marginBottom: 6,
+  },
   levelRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    marginBottom: 8,
+    flexDirection: 'row', alignItems: 'center',
+    gap: 4, marginBottom: 8,
   },
   levelEmoji: { fontSize: 12 },
-  levelText: { fontSize: 11, fontWeight: '600', color: colors.secondary },
+  levelText: {
+    fontSize: 11, fontWeight: '700',
+    color: colors.primary, letterSpacing: 0.5,
+  },
   xpTrack: {
-    width: '100%',
-    height: 6,
+    width: '100%', height: 6,
     backgroundColor: colors.border,
-    borderRadius: 99,
-    overflow: 'hidden',
-    marginBottom: 4,
+    borderRadius: 99, overflow: 'hidden', marginBottom: 4,
   },
   xpFill: {
     height: '100%',

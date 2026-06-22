@@ -45,7 +45,7 @@ export default function CalendarScreen() {
         {/* Header */}
         <View style={styles.header}>
           <Text style={styles.title}>📅 Calendrier</Text>
-          <Text style={styles.sub}>Organisation du foyer</Text>
+          <Text style={styles.sub}>Organisation de l'équipe</Text>
         </View>
 
         {/* Calendrier */}

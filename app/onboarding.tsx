@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import {
   View, Text, TextInput, TouchableOpacity, StyleSheet,
-  SafeAreaView, ScrollView, ActivityIndicator, Alert,
+  SafeAreaView, ScrollView, ActivityIndicator,
 } from 'react-native';
 import { colors } from '../lib/colors';
 import { supabase } from '../lib/supabase';
@@ -18,12 +18,14 @@ export default function OnboardingScreen() {
   const [emoji, setEmoji] = useState('😊');
   const [inviteCode, setInviteCode] = useState('');
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const fetchHousehold = useHousehold((s) => s.fetchHousehold);
+  const setHousehold = useHousehold((s) => s.setHousehold);
 
   const handleCreate = async () => {
     if (!householdName.trim() || !memberName.trim()) return;
     setLoading(true);
+    setError(null);
     try {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error('Non authentifié');
@@ -36,17 +38,24 @@ export default function OnboardingScreen() {
         .select()
         .single();
 
-      if (hErr) throw hErr;
+      if (hErr) throw new Error(`Foyer: ${hErr.message}`);
 
-      const { error: mErr } = await supabase
+      const { data: member, error: mErr } = await supabase
         .from('members')
-        .insert({ household_id: household.id, name: memberName.trim(), emoji, user_id: user.id });
+        .insert({ household_id: household.id, name: memberName.trim(), emoji, user_id: user.id })
+        .select()
+        .single();
 
-      if (mErr) throw mErr;
+      if (mErr) throw new Error(`Membre: ${mErr.message}`);
 
-      await fetchHousehold(user.id);
+      // Hydrater le store directement sans re-requêter Supabase
+      setHousehold({
+        id: household.id,
+        name: household.name,
+        members: [{ ...member, xp: 0 }],
+      });
     } catch (e: any) {
-      Alert.alert('Erreur', e.message);
+      setError(e.message);
     } finally {
       setLoading(false);
     }
@@ -55,27 +64,35 @@ export default function OnboardingScreen() {
   const handleJoin = async () => {
     if (!inviteCode.trim() || !memberName.trim()) return;
     setLoading(true);
+    setError(null);
     try {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error('Non authentifié');
 
       const { data: household, error: hErr } = await supabase
         .from('households')
-        .select()
+        .select('*, members(*)')
         .eq('invite_code', inviteCode.trim().toUpperCase())
         .single();
 
       if (hErr || !household) throw new Error('Code incorrect ou introuvable');
 
-      const { error: mErr } = await supabase
+      const { data: member, error: mErr } = await supabase
         .from('members')
-        .insert({ household_id: household.id, name: memberName.trim(), emoji, user_id: user.id });
+        .insert({ household_id: household.id, name: memberName.trim(), emoji, user_id: user.id })
+        .select()
+        .single();
 
-      if (mErr) throw mErr;
+      if (mErr) throw new Error(`Membre: ${mErr.message}`);
 
-      await fetchHousehold(user.id);
+      // Hydrater le store avec le foyer + tous ses membres
+      setHousehold({
+        id: household.id,
+        name: household.name,
+        members: [...(household.members ?? []), { ...member, xp: 0 }].map((m: any) => ({ ...m, xp: m.xp ?? 0 })),
+      });
     } catch (e: any) {
-      Alert.alert('Erreur', e.message);
+      setError(e.message);
     } finally {
       setLoading(false);
     }
@@ -86,13 +103,13 @@ export default function OnboardingScreen() {
       <SafeAreaView style={styles.safe}>
         <View style={styles.inner}>
           <Text style={styles.logo}>🏠</Text>
-          <Text style={styles.title}>Ton foyer</Text>
-          <Text style={styles.sub}>Crée un nouveau foyer ou rejoins celui de ton partenaire</Text>
+          <Text style={styles.title}>Ton équipe</Text>
+          <Text style={styles.sub}>Crée une nouvelle équipe ou rejoins celle de ton partenaire</Text>
 
           <TouchableOpacity style={styles.optionCard} onPress={() => setStep('create')}>
             <Text style={styles.optionIcon}>✨</Text>
             <View style={styles.optionText}>
-              <Text style={styles.optionTitle}>Créer un foyer</Text>
+              <Text style={styles.optionTitle}>Créer une équipe</Text>
               <Text style={styles.optionSub}>Je commence et j'invite mon partenaire</Text>
             </View>
             <Text style={styles.chevron}>›</Text>
@@ -101,7 +118,7 @@ export default function OnboardingScreen() {
           <TouchableOpacity style={styles.optionCard} onPress={() => setStep('join')}>
             <Text style={styles.optionIcon}>🔗</Text>
             <View style={styles.optionText}>
-              <Text style={styles.optionTitle}>Rejoindre un foyer</Text>
+              <Text style={styles.optionTitle}>Rejoindre une équipe</Text>
               <Text style={styles.optionSub}>J'ai un code d'invitation</Text>
             </View>
             <Text style={styles.chevron}>›</Text>
@@ -120,13 +137,13 @@ export default function OnboardingScreen() {
 
         <Text style={styles.logo}>{step === 'create' ? '✨' : '🔗'}</Text>
         <Text style={styles.title}>
-          {step === 'create' ? 'Créer un foyer' : 'Rejoindre un foyer'}
+          {step === 'create' ? 'Créer une équipe' : 'Rejoindre une équipe'}
         </Text>
 
         <View style={styles.card}>
           {step === 'create' ? (
             <>
-              <Text style={styles.label}>Nom du foyer</Text>
+              <Text style={styles.label}>Nom de l'équipe</Text>
               <TextInput
                 style={styles.input}
                 placeholder="Ex : Famille Martin"
@@ -173,6 +190,8 @@ export default function OnboardingScreen() {
             ))}
           </View>
 
+          {error ? <Text style={styles.error}>{error}</Text> : null}
+
           <TouchableOpacity
             style={[styles.btn, loading && styles.btnDisabled]}
             onPress={step === 'create' ? handleCreate : handleJoin}
@@ -181,7 +200,7 @@ export default function OnboardingScreen() {
             {loading
               ? <ActivityIndicator color="white" />
               : <Text style={styles.btnText}>
-                  {step === 'create' ? 'Créer le foyer' : 'Rejoindre'}
+                  {step === 'create' ? "Créer l'équipe" : 'Rejoindre'}
                 </Text>
             }
           </TouchableOpacity>
@@ -247,4 +266,5 @@ const styles = StyleSheet.create({
   },
   btnDisabled: { opacity: 0.4 },
   btnText: { color: 'white', fontSize: 16, fontWeight: '700' },
+  error: { color: '#F43F5E', fontSize: 13, textAlign: 'center', marginTop: 12 },
 });

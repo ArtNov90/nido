@@ -1,7 +1,7 @@
 import { Tabs } from 'expo-router';
 
-const PRIMARY = '#FF6B9D';
-const MUTED = '#9B7DB8';
+const PRIMARY = '#5B7F6A';
+const MUTED = '#9B8468';
 
 export default function TabsLayout() {
   return (
@@ -11,8 +11,8 @@ export default function TabsLayout() {
         tabBarActiveTintColor: PRIMARY,
         tabBarInactiveTintColor: MUTED,
         tabBarStyle: {
-          borderTopColor: '#F0E0F0',
-          backgroundColor: '#FFFFFF',
+          borderTopColor: '#DDD0B3',
+          backgroundColor: '#FFFDF6',
           paddingBottom: 20,
           paddingTop: 8,
           height: 72,

@@ -55,11 +55,11 @@ export interface WeeklyStats {
 // --- Système de niveaux ---
 
 export const LEVELS = [
-  { min: 0,    title: 'Novice',   emoji: '🌱' },
-  { min: 100,  title: 'Apprenti', emoji: '⚡' },
-  { min: 300,  title: 'Héros',    emoji: '🌟' },
-  { min: 700,  title: 'Champion', emoji: '🏆' },
-  { min: 1500, title: 'Légende',  emoji: '👑' },
+  { min: 0,    title: 'Esprit Nouveau', emoji: '🌱' },
+  { min: 100,  title: 'Voyageur',       emoji: '🌿' },
+  { min: 300,  title: 'Gardien',        emoji: '🌳' },
+  { min: 700,  title: 'Maître',         emoji: '✨' },
+  { min: 1500, title: 'Esprit Ancien',  emoji: '🏔️' },
 ] as const;
 
 export const XP_QUEST = 15;

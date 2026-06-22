@@ -48,7 +48,7 @@ export default function AuthScreen() {
         <View style={styles.inner}>
           <Text style={styles.logo}>🧠</Text>
           <Text style={styles.title}>Charge Mentale</Text>
-          <Text style={styles.sub}>Visualise et rééquilibre{'\n'}la charge de ton foyer</Text>
+          <Text style={styles.sub}>Visualise et rééquilibre{'\n'}la charge de ton équipe</Text>
 
           <View style={styles.card}>
             <View style={styles.toggle}>

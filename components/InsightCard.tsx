@@ -22,8 +22,8 @@ export function InsightCard({ stats }: Props) {
       <View style={[styles.card, styles.cardGood]}>
         <Text style={styles.emoji}>⚖️</Text>
         <View style={styles.body}>
-          <Text style={styles.title}>Duo équilibré !</Text>
-          <Text style={styles.sub}>La charge est bien répartie cette semaine. GG !</Text>
+          <Text style={styles.title}>DUO ÉQUILIBRÉ</Text>
+          <Text style={styles.sub}>La charge est bien répartie cette semaine. Continuez ainsi !</Text>
         </View>
       </View>
     );
@@ -33,7 +33,7 @@ export function InsightCard({ stats }: Props) {
     <View style={[styles.card, styles.cardWarn]}>
       <Text style={styles.emoji}>⚠️</Text>
       <View style={styles.body}>
-        <Text style={styles.title}>Déséquilibre détecté</Text>
+        <Text style={styles.title}>DÉSÉQUILIBRE DÉTECTÉ</Text>
         <Text style={styles.sub}>
           {most?.member.emoji} {most?.member.name} porte {most?.loadPercent}% des quêtes.
           {invisiblePct > 30 ? ` Charge invisible : ${invisiblePct}%.` : ''}
@@ -45,14 +45,30 @@ export function InsightCard({ stats }: Props) {
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 16, padding: 14,
+    borderRadius: 14, padding: 14,
     flexDirection: 'row', alignItems: 'center',
     gap: 12, marginBottom: 12,
+    borderWidth: 2,
+    shadowOpacity: 0.06, shadowRadius: 8,
+    shadowOffset: { width: 1, height: 3 },
+    elevation: 3,
   },
-  cardGood: { backgroundColor: '#E8F8F0' },
-  cardWarn: { backgroundColor: '#FFF0E6' },
-  emoji: { fontSize: 28 },
+  cardGood: {
+    backgroundColor: '#F0F7F2',
+    borderColor: colors.primary,
+  },
+  cardWarn: {
+    backgroundColor: '#FDF3E8',
+    borderColor: colors.orange,
+  },
+  emoji: { fontSize: 26 },
   body: { flex: 1 },
-  title: { fontSize: 14, fontWeight: '700', color: colors.text },
-  sub: { fontSize: 12, color: colors.textMuted, marginTop: 2, lineHeight: 18 },
+  title: {
+    fontSize: 11, fontWeight: '800',
+    color: colors.text, letterSpacing: 1.5,
+  },
+  sub: {
+    fontSize: 12, color: colors.textMuted,
+    marginTop: 3, lineHeight: 18,
+  },
 });

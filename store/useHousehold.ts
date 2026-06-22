@@ -16,6 +16,7 @@ interface HouseholdState {
   toggleTask: (taskId: string) => Promise<void>;
   deleteTask: (taskId: string) => Promise<void>;
   reset: () => void;
+  setHousehold: (household: Household) => void;
 
   getWeeklyStats: () => WeeklyStats;
   getTasksForDate: (date: Date) => Task[];
@@ -132,6 +133,8 @@ export const useHousehold = create<HouseholdState>((set, get) => ({
   },
 
   reset: () => set({ household: null, tasks: [], initialized: false, error: null }),
+
+  setHousehold: (household: Household) => set({ household, initialized: true }),
 
   getWeeklyStats: (): WeeklyStats => {
     const { household, tasks } = get();

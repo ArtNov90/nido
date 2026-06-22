@@ -113,14 +113,15 @@ const styles = StyleSheet.create({
   chipTextSel: { color: colors.primary, fontWeight: '700' },
   scroll: { flex: 1, paddingHorizontal: 20 },
   card: {
-    backgroundColor: colors.card, borderRadius: 16,
+    backgroundColor: colors.card, borderRadius: 14,
     padding: 16, marginBottom: 12,
-    shadowColor: '#000', shadowOpacity: 0.04, shadowRadius: 8, elevation: 2,
-    borderWidth: 1, borderColor: colors.border,
+    borderWidth: 2, borderColor: colors.border,
+    shadowColor: colors.text, shadowOpacity: 0.07,
+    shadowRadius: 10, shadowOffset: { width: 2, height: 4 }, elevation: 3,
   },
   cardTitle: {
-    fontSize: 13, fontWeight: '600', color: colors.textMuted,
-    textTransform: 'capitalize', marginBottom: 4,
+    fontSize: 11, fontWeight: '800', color: colors.textMuted,
+    textTransform: 'uppercase', letterSpacing: 1.5, marginBottom: 8,
   },
   empty: { textAlign: 'center', color: colors.textMuted, fontSize: 15, marginTop: 60 },
   fab: {
