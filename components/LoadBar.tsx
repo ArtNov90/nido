@@ -1,76 +1,96 @@
 import { View, Text, StyleSheet } from 'react-native';
-import { MemberStats } from '../lib/types';
+import { Member, getLevel } from '../lib/types';
 import { colors } from '../lib/colors';
 
 interface Props {
-  stats: MemberStats;
-  isCurrentUser?: boolean;
+  member: Member;
+  playerIndex: number;
+  questsThisWeek: number;
 }
 
-export function LoadBar({ stats, isCurrentUser }: Props) {
-  const { member, total, invisible, loadPercent } = stats;
-
-  const barColor =
-    loadPercent > 60 ? colors.red : loadPercent > 45 ? colors.orange : colors.green;
+export function PlayerCard({ member, playerIndex, questsThisWeek }: Props) {
+  const level = getLevel(member.xp ?? 0);
+  const xpDisplay = level.next
+    ? `${member.xp} / ${level.next.min} XP`
+    : `${member.xp} XP`;
 
   return (
-    <View style={styles.row}>
-      <View style={[styles.avatar, { backgroundColor: colors.primaryLight }]}>
-        <Text style={styles.avatarEmoji}>{member.emoji}</Text>
+    <View style={styles.card}>
+      <View style={styles.playerBadge}>
+        <Text style={styles.playerBadgeText}>P{playerIndex + 1}</Text>
       </View>
-      <View style={styles.info}>
-        <View style={styles.nameRow}>
-          <Text style={styles.name}>
-            {member.name}
-            {isCurrentUser && (
-              <Text style={styles.you}> (vous)</Text>
-            )}
-          </Text>
-          <Text style={[styles.pct, { color: barColor }]}>{loadPercent}%</Text>
-        </View>
-        <Text style={styles.sub}>
-          {total} tâche{total !== 1 ? 's' : ''}
-          {invisible > 0 ? ` · dont ${invisible} invisible${invisible > 1 ? 's' : ''}` : ''}
-        </Text>
-        <View style={styles.track}>
-          <View style={[styles.fill, { width: `${loadPercent}%`, backgroundColor: barColor }]} />
-        </View>
+
+      <Text style={styles.emoji}>{member.emoji}</Text>
+      <Text style={styles.name}>{member.name}</Text>
+
+      <View style={styles.levelRow}>
+        <Text style={styles.levelEmoji}>{level.emoji}</Text>
+        <Text style={styles.levelText}>Lv.{level.number} {level.title}</Text>
       </View>
+
+      <View style={styles.xpTrack}>
+        <View style={[styles.xpFill, { width: `${level.progress}%` }]} />
+      </View>
+      <Text style={styles.xpLabel}>{xpDisplay}</Text>
+
+      <Text style={styles.quests}>
+        {questsThisWeek} quête{questsThisWeek !== 1 ? 's' : ''} cette semaine
+      </Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  row: {
+  card: {
+    flex: 1,
+    backgroundColor: colors.card,
+    borderRadius: 20,
+    padding: 14,
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOpacity: 0.06,
+    shadowRadius: 8,
+    elevation: 2,
+    borderWidth: 1.5,
+    borderColor: colors.border,
+  },
+  playerBadge: {
+    position: 'absolute',
+    top: 10,
+    right: 10,
+    backgroundColor: colors.secondaryLight,
+    borderRadius: 8,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+  },
+  playerBadgeText: {
+    fontSize: 10,
+    fontWeight: '800',
+    color: colors.secondary,
+  },
+  emoji: { fontSize: 32, marginBottom: 4 },
+  name: { fontSize: 14, fontWeight: '700', color: colors.text, marginBottom: 6 },
+  levelRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    marginBottom: 12,
+    gap: 4,
+    marginBottom: 8,
   },
-  avatar: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  avatarEmoji: { fontSize: 18 },
-  info: { flex: 1 },
-  nameRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  name: { fontSize: 14, fontWeight: '600', color: colors.text },
-  you: { fontSize: 12, color: colors.textMuted, fontWeight: '400' },
-  pct: { fontSize: 14, fontWeight: '700' },
-  sub: { fontSize: 12, color: colors.textMuted, marginTop: 1 },
-  track: {
-    height: 8,
+  levelEmoji: { fontSize: 12 },
+  levelText: { fontSize: 11, fontWeight: '600', color: colors.secondary },
+  xpTrack: {
+    width: '100%',
+    height: 6,
     backgroundColor: colors.border,
     borderRadius: 99,
-    marginTop: 5,
     overflow: 'hidden',
+    marginBottom: 4,
   },
-  fill: { height: '100%', borderRadius: 99 },
+  xpFill: {
+    height: '100%',
+    backgroundColor: colors.accent,
+    borderRadius: 99,
+  },
+  xpLabel: { fontSize: 10, color: colors.textMuted, marginBottom: 6 },
+  quests: { fontSize: 11, color: colors.textMuted, textAlign: 'center' },
 });

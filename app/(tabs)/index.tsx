@@ -1,16 +1,15 @@
 import { useState } from 'react';
-import {
-  View, Text, ScrollView, TouchableOpacity, StyleSheet, SafeAreaView,
-} from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, StyleSheet, SafeAreaView } from 'react-native';
 import { colors } from '../../lib/colors';
 import { useHousehold } from '../../store/useHousehold';
 import { TaskItem } from '../../components/TaskItem';
-import { LoadBar } from '../../components/LoadBar';
+import { PlayerCard } from '../../components/LoadBar';
 import { InsightCard } from '../../components/InsightCard';
 import { AddTaskModal } from '../../components/AddTaskModal';
 
 export default function HomeScreen() {
   const [modalOpen, setModalOpen] = useState(false);
+
   const household = useHousehold((s) => s.household);
   const tasks = useHousehold((s) => s.tasks);
   const getWeeklyStats = useHousehold((s) => s.getWeeklyStats);
@@ -24,24 +23,45 @@ export default function HomeScreen() {
   return (
     <SafeAreaView style={styles.safe}>
       <ScrollView style={styles.scroll} showsVerticalScrollIndicator={false}>
+
         {/* Header */}
         <View style={styles.header}>
-          <Text style={styles.greeting}>👋 Bonjour, {household?.members[0]?.name ?? 'vous'}</Text>
-          <Text style={styles.sub}>{household?.name} · cette semaine</Text>
+          <Text style={styles.logo}>🎮</Text>
+          <View>
+            <Text style={styles.title}>Nido</Text>
+            <Text style={styles.sub}>{household?.name} · cette semaine</Text>
+          </View>
         </View>
+
+        {/* Player cards */}
+        {household && household.members.length > 0 && (
+          <View style={styles.playersRow}>
+            {household.members.map((member, i) => {
+              const memberStat = stats.members.find((ms) => ms.member.id === member.id);
+              return (
+                <PlayerCard
+                  key={member.id}
+                  member={member}
+                  playerIndex={i}
+                  questsThisWeek={memberStat?.total ?? 0}
+                />
+              );
+            })}
+          </View>
+        )}
 
         {/* Insight */}
         {stats.totalTasks > 0 && <InsightCard stats={stats} />}
 
-        {/* Résumé */}
+        {/* Résumé semaine */}
         <View style={styles.card}>
           <Text style={styles.cardTitle}>Cette semaine</Text>
           <View style={styles.summaryGrid}>
             {[
-              { num: stats.totalTasks, label: 'Tâches' },
-              { num: stats.completedTasks, label: 'Faites ✓' },
+              { num: stats.totalTasks,     label: '⚔️ Quêtes' },
+              { num: stats.completedTasks, label: '✅ Réussies' },
               { num: stats.invisibleTasks, label: '🧠 Invisibles' },
-              { num: stats.overdueTasks, label: 'En retard' },
+              { num: stats.overdueTasks,   label: '⏰ En retard' },
             ].map((item) => (
               <View key={item.label} style={styles.summaryItem}>
                 <Text style={styles.summaryNum}>{item.num}</Text>
@@ -51,20 +71,10 @@ export default function HomeScreen() {
           </View>
         </View>
 
-        {/* Charge par personne */}
-        {stats.members.length > 0 && (
-          <View style={styles.card}>
-            <Text style={styles.cardTitle}>Répartition de la charge</Text>
-            {stats.members.map((ms, i) => (
-              <LoadBar key={ms.member.id} stats={ms} isCurrentUser={i === 0} />
-            ))}
-          </View>
-        )}
-
-        {/* Tâches du jour */}
+        {/* Quêtes du jour */}
         {todayTasks.length > 0 && (
           <View style={styles.card}>
-            <Text style={styles.cardTitle}>À faire aujourd'hui</Text>
+            <Text style={styles.cardTitle}>⚔️ Quêtes du jour</Text>
             {todayTasks.map((t) => (
               <TaskItem key={t.id} task={t} />
             ))}
@@ -74,7 +84,6 @@ export default function HomeScreen() {
         <View style={{ height: 100 }} />
       </ScrollView>
 
-      {/* FAB */}
       <TouchableOpacity style={styles.fab} onPress={() => setModalOpen(true)}>
         <Text style={styles.fabText}>＋</Text>
       </TouchableOpacity>
@@ -86,29 +95,34 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
-  scroll: { flex: 1, paddingHorizontal: 20 },
-  header: { paddingTop: 16, paddingBottom: 12 },
-  greeting: { fontSize: 26, fontWeight: '700', color: colors.text },
-  sub: { fontSize: 13, color: colors.textMuted, marginTop: 2 },
+  scroll: { flex: 1, paddingHorizontal: 16 },
+  header: {
+    flexDirection: 'row', alignItems: 'center',
+    gap: 10, paddingTop: 16, paddingBottom: 16,
+  },
+  logo: { fontSize: 32 },
+  title: { fontSize: 24, fontWeight: '800', color: colors.text },
+  sub: { fontSize: 12, color: colors.textMuted, marginTop: 1 },
+  playersRow: {
+    flexDirection: 'row', gap: 10, marginBottom: 12,
+  },
   card: {
     backgroundColor: colors.card, borderRadius: 16,
     padding: 16, marginBottom: 12,
-    shadowColor: '#000', shadowOpacity: 0.05, shadowRadius: 8,
-    elevation: 2,
+    shadowColor: '#000', shadowOpacity: 0.04, shadowRadius: 8, elevation: 2,
+    borderWidth: 1, borderColor: colors.border,
   },
   cardTitle: {
-    fontSize: 13, fontWeight: '600', color: colors.textMuted,
+    fontSize: 12, fontWeight: '700', color: colors.textMuted,
     textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 12,
   },
-  summaryGrid: {
-    flexDirection: 'row', flexWrap: 'wrap', gap: 10,
-  },
+  summaryGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   summaryItem: {
     flex: 1, minWidth: '45%',
     backgroundColor: colors.primaryLight,
-    borderRadius: 12, padding: 14, alignItems: 'center',
+    borderRadius: 12, padding: 12, alignItems: 'center',
   },
-  summaryNum: { fontSize: 28, fontWeight: '800', color: colors.primary },
+  summaryNum: { fontSize: 26, fontWeight: '800', color: colors.primary },
   summaryLabel: { fontSize: 11, color: colors.textMuted, marginTop: 2 },
   fab: {
     position: 'absolute', right: 20, bottom: 90,

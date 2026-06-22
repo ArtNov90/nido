@@ -1,7 +1,8 @@
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import { Task, Member } from '../lib/types';
+import { Task } from '../lib/types';
 import { colors, CATEGORY_EMOJI } from '../lib/colors';
 import { useHousehold } from '../store/useHousehold';
+import { XP_QUEST, XP_INVISIBLE } from '../lib/types';
 
 interface Props {
   task: Task;
@@ -14,6 +15,7 @@ export function TaskItem({ task, showAssignee = true }: Props) {
 
   const done = !!task.completed_at;
   const assignee = household?.members.find((m) => m.id === task.assigned_to);
+  const xp = task.is_invisible ? XP_INVISIBLE : XP_QUEST;
 
   return (
     <TouchableOpacity
@@ -21,12 +23,10 @@ export function TaskItem({ task, showAssignee = true }: Props) {
       onPress={() => toggleTask(task.id)}
       activeOpacity={0.7}
     >
-      {/* Checkbox */}
       <View style={[styles.checkbox, done && styles.checkboxDone]}>
         {done && <Text style={styles.checkmark}>✓</Text>}
       </View>
 
-      {/* Contenu */}
       <View style={styles.body}>
         <Text style={[styles.title, done && styles.titleDone]}>{task.title}</Text>
         <View style={styles.tags}>
@@ -47,6 +47,10 @@ export function TaskItem({ task, showAssignee = true }: Props) {
           )}
         </View>
       </View>
+
+      <View style={[styles.xpBadge, done && styles.xpBadgeDone]}>
+        <Text style={[styles.xpText, done && styles.xpTextDone]}>+{xp} XP</Text>
+      </View>
     </TouchableOpacity>
   );
 }
@@ -54,19 +58,18 @@ export function TaskItem({ task, showAssignee = true }: Props) {
 const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 12,
+    alignItems: 'center',
+    gap: 10,
     paddingVertical: 12,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },
   checkbox: {
-    width: 22,
-    height: 22,
+    width: 24,
+    height: 24,
     borderRadius: 8,
     borderWidth: 2,
     borderColor: colors.border,
-    marginTop: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -74,52 +77,25 @@ const styles = StyleSheet.create({
     backgroundColor: colors.green,
     borderColor: colors.green,
   },
-  checkmark: {
-    color: 'white',
-    fontSize: 12,
-    fontWeight: '700',
-  },
+  checkmark: { color: 'white', fontSize: 12, fontWeight: '700' },
   body: { flex: 1 },
-  title: {
-    fontSize: 14,
-    fontWeight: '500',
-    color: colors.text,
-  },
-  titleDone: {
-    textDecorationLine: 'line-through',
-    color: colors.textMuted,
-  },
-  tags: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 6,
-    marginTop: 5,
-  },
+  title: { fontSize: 14, fontWeight: '500', color: colors.text },
+  titleDone: { textDecorationLine: 'line-through', color: colors.textMuted },
+  tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 5, marginTop: 4 },
   tag: {
     backgroundColor: colors.primaryLight,
-    borderRadius: 99,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
+    borderRadius: 99, paddingHorizontal: 8, paddingVertical: 2,
   },
-  tagText: {
-    fontSize: 11,
-    color: colors.primary,
-    fontWeight: '500',
+  tagText: { fontSize: 11, color: colors.primary, fontWeight: '500' },
+  tagCat: { backgroundColor: '#FFF0E6' },
+  tagCatText: { fontSize: 11, color: colors.orange, fontWeight: '500' },
+  tagInvisible: { backgroundColor: '#FFE6ED' },
+  tagInvisibleText: { fontSize: 11, color: colors.red, fontWeight: '500' },
+  xpBadge: {
+    backgroundColor: colors.accentLight,
+    borderRadius: 8, paddingHorizontal: 7, paddingVertical: 3,
   },
-  tagCat: {
-    backgroundColor: '#FFF0E6',
-  },
-  tagCatText: {
-    fontSize: 11,
-    color: colors.orange,
-    fontWeight: '500',
-  },
-  tagInvisible: {
-    backgroundColor: '#FFE6ED',
-  },
-  tagInvisibleText: {
-    fontSize: 11,
-    color: colors.red,
-    fontWeight: '500',
-  },
+  xpBadgeDone: { backgroundColor: '#E8F8F0' },
+  xpText: { fontSize: 11, fontWeight: '700', color: colors.accent },
+  xpTextDone: { color: colors.green },
 });

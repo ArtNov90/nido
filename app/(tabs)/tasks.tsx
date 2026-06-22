@@ -1,7 +1,5 @@
 import { useState } from 'react';
-import {
-  View, Text, ScrollView, TouchableOpacity, StyleSheet, SafeAreaView,
-} from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, StyleSheet, SafeAreaView } from 'react-native';
 import { colors } from '../../lib/colors';
 import { useHousehold } from '../../store/useHousehold';
 import { TaskItem } from '../../components/TaskItem';
@@ -10,11 +8,12 @@ import { Task } from '../../lib/types';
 import { format, parseISO } from 'date-fns';
 import { fr } from 'date-fns/locale';
 
-type Filter = 'Toutes' | 'Invisibles' | 'En retard' | string; // string = member name
+type Filter = 'Toutes' | 'Invisibles' | 'En retard' | string;
 
-export default function TasksScreen() {
+export default function QuestsScreen() {
   const [filter, setFilter] = useState<Filter>('Toutes');
   const [modalOpen, setModalOpen] = useState(false);
+
   const household = useHousehold((s) => s.household);
   const tasks = useHousehold((s) => s.tasks);
 
@@ -36,7 +35,6 @@ export default function TasksScreen() {
     return member ? t.assigned_to === member.id : true;
   });
 
-  // Grouper par date
   const grouped = filtered.reduce<Record<string, Task[]>>((acc, task) => {
     const key = task.due_date ?? 'Sans date';
     acc[key] = [...(acc[key] ?? []), task];
@@ -56,16 +54,13 @@ export default function TasksScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      {/* Header */}
       <View style={styles.header}>
-        <Text style={styles.title}>📋 Tâches</Text>
-        <Text style={styles.sub}>Toutes les tâches du foyer</Text>
+        <Text style={styles.title}>⚔️ Quêtes</Text>
+        <Text style={styles.sub}>Toutes les quêtes de l'équipe</Text>
       </View>
 
-      {/* Filtres */}
       <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
+        horizontal showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.filtersRow}
       >
         {filters.map((f) => (
@@ -79,7 +74,6 @@ export default function TasksScreen() {
         ))}
       </ScrollView>
 
-      {/* Liste groupée */}
       <ScrollView style={styles.scroll} showsVerticalScrollIndicator={false}>
         {sortedDates.map((date) => (
           <View key={date} style={styles.card}>
@@ -90,12 +84,11 @@ export default function TasksScreen() {
           </View>
         ))}
         {sortedDates.length === 0 && (
-          <Text style={styles.empty}>Aucune tâche pour ce filtre 🎉</Text>
+          <Text style={styles.empty}>Aucune quête pour ce filtre 🎉</Text>
         )}
         <View style={{ height: 100 }} />
       </ScrollView>
 
-      {/* FAB */}
       <TouchableOpacity style={styles.fab} onPress={() => setModalOpen(true)}>
         <Text style={styles.fabText}>＋</Text>
       </TouchableOpacity>
@@ -108,34 +101,28 @@ export default function TasksScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   header: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 4 },
-  title: { fontSize: 26, fontWeight: '700', color: colors.text },
+  title: { fontSize: 26, fontWeight: '800', color: colors.text },
   sub: { fontSize: 13, color: colors.textMuted, marginTop: 2 },
-  filtersRow: {
-    flexDirection: 'row', gap: 8,
-    paddingHorizontal: 20, paddingVertical: 12,
-  },
+  filtersRow: { flexDirection: 'row', gap: 8, paddingHorizontal: 20, paddingVertical: 12 },
   chip: {
     paddingHorizontal: 14, paddingVertical: 6,
     borderRadius: 99, borderWidth: 1.5, borderColor: colors.border,
-    backgroundColor: 'transparent',
   },
   chipSel: { backgroundColor: colors.primaryLight, borderColor: colors.primary },
   chipText: { fontSize: 13, color: colors.text },
-  chipTextSel: { color: colors.primary, fontWeight: '600' },
+  chipTextSel: { color: colors.primary, fontWeight: '700' },
   scroll: { flex: 1, paddingHorizontal: 20 },
   card: {
     backgroundColor: colors.card, borderRadius: 16,
     padding: 16, marginBottom: 12,
-    shadowColor: '#000', shadowOpacity: 0.05, shadowRadius: 8, elevation: 2,
+    shadowColor: '#000', shadowOpacity: 0.04, shadowRadius: 8, elevation: 2,
+    borderWidth: 1, borderColor: colors.border,
   },
   cardTitle: {
     fontSize: 13, fontWeight: '600', color: colors.textMuted,
     textTransform: 'capitalize', marginBottom: 4,
   },
-  empty: {
-    textAlign: 'center', color: colors.textMuted,
-    fontSize: 15, marginTop: 60,
-  },
+  empty: { textAlign: 'center', color: colors.textMuted, fontSize: 15, marginTop: 60 },
   fab: {
     position: 'absolute', right: 20, bottom: 90,
     width: 52, height: 52, borderRadius: 26,

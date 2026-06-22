@@ -1,7 +1,7 @@
 import { Tabs } from 'expo-router';
 
-const PRIMARY = '#6C63FF';
-const MUTED = '#8C8FA5';
+const PRIMARY = '#FF6B9D';
+const MUTED = '#9B7DB8';
 
 export default function TabsLayout() {
   return (
@@ -11,7 +11,7 @@ export default function TabsLayout() {
         tabBarActiveTintColor: PRIMARY,
         tabBarInactiveTintColor: MUTED,
         tabBarStyle: {
-          borderTopColor: '#E8EAF2',
+          borderTopColor: '#F0E0F0',
           backgroundColor: '#FFFFFF',
           paddingBottom: 20,
           paddingTop: 8,
@@ -19,25 +19,25 @@ export default function TabsLayout() {
         },
         tabBarLabelStyle: {
           fontSize: 10,
-          fontWeight: '600',
+          fontWeight: '700',
         },
       }}
     >
       <Tabs.Screen
         name="index"
-        options={{ title: 'Accueil', tabBarIcon: ({ color }) => <TabIcon emoji="🏠" color={color} /> }}
+        options={{ title: 'Base', tabBarIcon: ({ color }) => <TabIcon emoji="🏠" color={color} /> }}
       />
       <Tabs.Screen
         name="tasks"
-        options={{ title: 'Tâches', tabBarIcon: ({ color }) => <TabIcon emoji="📋" color={color} /> }}
+        options={{ title: 'Quêtes', tabBarIcon: ({ color }) => <TabIcon emoji="⚔️" color={color} /> }}
       />
       <Tabs.Screen
         name="calendar"
-        options={{ title: 'Calendrier', tabBarIcon: ({ color }) => <TabIcon emoji="📅" color={color} /> }}
+        options={{ title: 'Planning', tabBarIcon: ({ color }) => <TabIcon emoji="📅" color={color} /> }}
       />
       <Tabs.Screen
         name="stats"
-        options={{ title: 'Stats', tabBarIcon: ({ color }) => <TabIcon emoji="📊" color={color} /> }}
+        options={{ title: 'Scores', tabBarIcon: ({ color }) => <TabIcon emoji="🏆" color={color} /> }}
       />
     </Tabs>
   );

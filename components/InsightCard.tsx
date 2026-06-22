@@ -1,5 +1,6 @@
 import { View, Text, StyleSheet } from 'react-native';
 import { WeeklyStats } from '../lib/types';
+import { colors } from '../lib/colors';
 
 interface Props {
   stats: WeeklyStats;
@@ -8,11 +9,9 @@ interface Props {
 export function InsightCard({ stats }: Props) {
   const { isBalanced, members, invisibleTasks, totalTasks } = stats;
 
-  // Trouver le membre le plus chargé
-  const most = members.reduce(
-    (acc, m) => (m.loadPercent > acc.loadPercent ? m : acc),
-    members[0]
-  );
+  const most = members.length > 0
+    ? members.reduce((acc, m) => (m.loadPercent > acc.loadPercent ? m : acc), members[0])
+    : null;
 
   const invisiblePct = totalTasks > 0
     ? Math.round((invisibleTasks / totalTasks) * 100)
@@ -20,48 +19,40 @@ export function InsightCard({ stats }: Props) {
 
   if (isBalanced) {
     return (
-      <View style={[styles.card, { background: undefined }]}>
-        <Text style={styles.emoji}>✅</Text>
-        <Text style={styles.title}>Charge équilibrée !</Text>
-        <Text style={styles.body}>
-          La répartition esta équitable cette semaine. Continuez comme ça !
-        </Text>
+      <View style={[styles.card, styles.cardGood]}>
+        <Text style={styles.emoji}>⚖️</Text>
+        <View style={styles.body}>
+          <Text style={styles.title}>Duo équilibré !</Text>
+          <Text style={styles.sub}>La charge est bien répartie cette semaine. GG !</Text>
+        </View>
       </View>
     );
   }
 
   return (
-    <View style={styles.card}>
+    <View style={[styles.card, styles.cardWarn]}>
       <Text style={styles.emoji}>⚠️</Text>
-      <Text style={styles.title}>Déséquilibre détecté</Text>
-      <Text style={styles.body}>
-        {most?.member.name} porte {most?.loadPercent}% de la charge cette semaine.
-        {invisiblePct > 30
-          ? ` La charge invisible représente ${invisiblePct}% du total.`
-          : ''}
-      </Text>
+      <View style={styles.body}>
+        <Text style={styles.title}>Déséquilibre détecté</Text>
+        <Text style={styles.sub}>
+          {most?.member.emoji} {most?.member.name} porte {most?.loadPercent}% des quêtes.
+          {invisiblePct > 30 ? ` Charge invisible : ${invisiblePct}%.` : ''}
+        </Text>
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 16,
-    padding: 16,
-    marginBottom: 12,
-    backgroundColor: '#6C63FF',
-    backgroundImage: undefined,
+    borderRadius: 16, padding: 14,
+    flexDirection: 'row', alignItems: 'center',
+    gap: 12, marginBottom: 12,
   },
-  emoji: { fontSize: 28, marginBottom: 6 },
-  title: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: 'white',
-    marginBottom: 4,
-  },
-  body: {
-    fontSize: 13,
-    color: 'rgba(255,255,255,0.85)',
-    lineHeight: 20,
-  },
+  cardGood: { backgroundColor: '#E8F8F0' },
+  cardWarn: { backgroundColor: '#FFF0E6' },
+  emoji: { fontSize: 28 },
+  body: { flex: 1 },
+  title: { fontSize: 14, fontWeight: '700', color: colors.text },
+  sub: { fontSize: 12, color: colors.textMuted, marginTop: 2, lineHeight: 18 },
 });

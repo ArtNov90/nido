@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { Task, Member, Household, WeeklyStats, MemberStats } from '../lib/types';
+import { Task, Member, Household, WeeklyStats, MemberStats, XP_QUEST, XP_INVISIBLE } from '../lib/types';
 import { supabase } from '../lib/supabase';
 import { startOfWeek, endOfWeek, isWithinInterval, parseISO, isPast } from 'date-fns';
 
@@ -10,7 +10,6 @@ interface HouseholdState {
   initialized: boolean;
   error: string | null;
 
-  // Actions
   fetchHousehold: (userId: string) => Promise<void>;
   fetchTasks: () => Promise<void>;
   addTask: (task: Omit<Task, 'id' | 'created_at'>) => Promise<void>;
@@ -18,7 +17,6 @@ interface HouseholdState {
   deleteTask: (taskId: string) => Promise<void>;
   reset: () => void;
 
-  // Computed (appelé dans les composants)
   getWeeklyStats: () => WeeklyStats;
   getTasksForDate: (date: Date) => Task[];
 }
@@ -33,7 +31,6 @@ export const useHousehold = create<HouseholdState>((set, get) => ({
   fetchHousehold: async (userId: string) => {
     set({ loading: true, error: null });
     try {
-      // Trouver le foyer de l'utilisateur via son membre
       const { data: member, error: memberError } = await supabase
         .from('members')
         .select('*, households(*)')
@@ -53,7 +50,7 @@ export const useHousehold = create<HouseholdState>((set, get) => ({
         household: {
           id: member.household_id,
           name: member.households.name,
-          members: members ?? [],
+          members: (members ?? []).map((m) => ({ ...m, xp: m.xp ?? 0 })),
         },
         loading: false,
         initialized: true,
@@ -75,11 +72,7 @@ export const useHousehold = create<HouseholdState>((set, get) => ({
       .eq('household_id', household.id)
       .order('due_date', { ascending: true });
 
-    if (error) {
-      set({ error: error.message });
-      return;
-    }
-
+    if (error) { set({ error: error.message }); return; }
     set({ tasks: data ?? [] });
   },
 
@@ -90,11 +83,7 @@ export const useHousehold = create<HouseholdState>((set, get) => ({
       .select()
       .single();
 
-    if (error) {
-      set({ error: error.message });
-      return;
-    }
-
+    if (error) { set({ error: error.message }); return; }
     set((state) => ({ tasks: [...state.tasks, data] }));
   },
 
@@ -109,9 +98,24 @@ export const useHousehold = create<HouseholdState>((set, get) => ({
       .update({ completed_at })
       .eq('id', taskId);
 
-    if (error) {
-      set({ error: error.message });
-      return;
+    if (error) { set({ error: error.message }); return; }
+
+    // Récompense XP à la complétion (pas à la décomplétion)
+    if (completed_at) {
+      const xpGain = task.is_invisible ? XP_INVISIBLE : XP_QUEST;
+      const member = get().household?.members.find((m) => m.id === task.assigned_to);
+      if (member) {
+        const newXp = (member.xp ?? 0) + xpGain;
+        await supabase.from('members').update({ xp: newXp }).eq('id', member.id);
+        set((state) => ({
+          household: state.household ? {
+            ...state.household,
+            members: state.household.members.map((m) =>
+              m.id === member.id ? { ...m, xp: newXp } : m
+            ),
+          } : null,
+        }));
+      }
     }
 
     set((state) => ({
@@ -121,29 +125,20 @@ export const useHousehold = create<HouseholdState>((set, get) => ({
     }));
   },
 
-  reset: () => set({ household: null, tasks: [], initialized: false, error: null }),
-
   deleteTask: async (taskId: string) => {
     const { error } = await supabase.from('tasks').delete().eq('id', taskId);
-    if (error) {
-      set({ error: error.message });
-      return;
-    }
+    if (error) { set({ error: error.message }); return; }
     set((state) => ({ tasks: state.tasks.filter((t) => t.id !== taskId) }));
   },
 
+  reset: () => set({ household: null, tasks: [], initialized: false, error: null }),
+
   getWeeklyStats: (): WeeklyStats => {
     const { household, tasks } = get();
-    if (!household) {
-      return {
-        members: [],
-        totalTasks: 0,
-        completedTasks: 0,
-        overdueTasks: 0,
-        invisibleTasks: 0,
-        isBalanced: true,
-      };
-    }
+    if (!household) return {
+      members: [], totalTasks: 0, completedTasks: 0,
+      overdueTasks: 0, invisibleTasks: 0, isBalanced: true,
+    };
 
     const now = new Date();
     const weekStart = startOfWeek(now, { weekStartsOn: 1 });
@@ -173,15 +168,13 @@ export const useHousehold = create<HouseholdState>((set, get) => ({
       (t) => !t.completed_at && t.due_date && isPast(parseISO(t.due_date))
     ).length;
 
-    const isBalanced = memberStats.every((s) => s.loadPercent <= 60);
-
     return {
       members: memberStats,
       totalTasks: total,
       completedTasks: weekTasks.filter((t) => !!t.completed_at).length,
       overdueTasks: overdue,
       invisibleTasks: weekTasks.filter((t) => t.is_invisible).length,
-      isBalanced,
+      isBalanced: memberStats.every((s) => s.loadPercent <= 60),
     };
   },
 

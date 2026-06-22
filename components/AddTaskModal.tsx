@@ -1,18 +1,10 @@
 import { useState } from 'react';
 import {
-  Modal,
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  ScrollView,
-  Switch,
-  StyleSheet,
-  KeyboardAvoidingView,
-  Platform,
+  Modal, View, Text, TextInput, TouchableOpacity,
+  ScrollView, Switch, StyleSheet, KeyboardAvoidingView, Platform,
 } from 'react-native';
 import { colors, CATEGORY_EMOJI } from '../lib/colors';
-import { Category } from '../lib/types';
+import { Category, XP_QUEST, XP_INVISIBLE } from '../lib/types';
 import { useHousehold } from '../store/useHousehold';
 
 const CATEGORIES: Category[] = [
@@ -52,6 +44,8 @@ export function AddTaskModal({ visible, onClose }: Props) {
     onClose();
   };
 
+  const xp = isInvisible ? XP_INVISIBLE : XP_QUEST;
+
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
       <KeyboardAvoidingView
@@ -61,9 +55,14 @@ export function AddTaskModal({ visible, onClose }: Props) {
         <TouchableOpacity style={styles.backdrop} onPress={onClose} />
         <View style={styles.sheet}>
           <View style={styles.handle} />
-          <Text style={styles.title}>Nouvelle tâche</Text>
 
-          {/* Titre */}
+          <View style={styles.titleRow}>
+            <Text style={styles.title}>⚔️ Nouvelle quête</Text>
+            <View style={styles.xpPreview}>
+              <Text style={styles.xpPreviewText}>+{xp} XP</Text>
+            </View>
+          </View>
+
           <TextInput
             style={styles.input}
             placeholder="Ex : Appeler le plombier…"
@@ -73,10 +72,9 @@ export function AddTaskModal({ visible, onClose }: Props) {
             autoFocus
           />
 
-          {/* Assignée à */}
           <Text style={styles.label}>Assignée à</Text>
           <View style={styles.chips}>
-            {household?.members.map((m) => (
+            {household?.members.map((m, i) => (
               <TouchableOpacity
                 key={m.id}
                 style={[styles.chip, assignedTo === m.id && styles.chipSel]}
@@ -84,12 +82,12 @@ export function AddTaskModal({ visible, onClose }: Props) {
               >
                 <Text style={[styles.chipText, assignedTo === m.id && styles.chipTextSel]}>
                   {m.emoji} {m.name}
+                  <Text style={styles.playerNum}> P{i + 1}</Text>
                 </Text>
               </TouchableOpacity>
             ))}
           </View>
 
-          {/* Catégorie */}
           <Text style={styles.label}>Catégorie</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false}>
             <View style={styles.chips}>
@@ -107,7 +105,6 @@ export function AddTaskModal({ visible, onClose }: Props) {
             </View>
           </ScrollView>
 
-          {/* Date */}
           <Text style={styles.label}>Date</Text>
           <TextInput
             style={styles.input}
@@ -117,9 +114,11 @@ export function AddTaskModal({ visible, onClose }: Props) {
             placeholderTextColor={colors.textMuted}
           />
 
-          {/* Charge invisible */}
           <View style={styles.switchRow}>
-            <Text style={styles.switchLabel}>🧠 Charge invisible</Text>
+            <View>
+              <Text style={styles.switchLabel}>🧠 Charge invisible</Text>
+              <Text style={styles.switchSub}>+{XP_INVISIBLE} XP au lieu de {XP_QUEST}</Text>
+            </View>
             <Switch
               value={isInvisible}
               onValueChange={setIsInvisible}
@@ -128,14 +127,13 @@ export function AddTaskModal({ visible, onClose }: Props) {
             />
           </View>
 
-          {/* Bouton */}
           <TouchableOpacity
             style={[styles.btn, !title.trim() && styles.btnDisabled]}
             onPress={handleAdd}
             disabled={!title.trim() || loading}
           >
             <Text style={styles.btnText}>
-              {loading ? 'Ajout…' : 'Ajouter la tâche'}
+              {loading ? 'Ajout…' : `Lancer la quête · +${xp} XP`}
             </Text>
           </TouchableOpacity>
         </View>
@@ -149,27 +147,33 @@ const styles = StyleSheet.create({
   backdrop: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.4)' },
   sheet: {
     backgroundColor: colors.card,
-    borderRadius: 24,
-    padding: 20,
-    paddingBottom: 40,
+    borderTopLeftRadius: 28, borderTopRightRadius: 28,
+    padding: 20, paddingBottom: 40,
   },
   handle: {
     width: 40, height: 4, borderRadius: 2,
     backgroundColor: colors.border,
-    alignSelf: 'center',
-    marginBottom: 16,
+    alignSelf: 'center', marginBottom: 16,
   },
-  title: { fontSize: 18, fontWeight: '700', color: colors.text, marginBottom: 16 },
+  titleRow: {
+    flexDirection: 'row', alignItems: 'center',
+    justifyContent: 'space-between', marginBottom: 16,
+  },
+  title: { fontSize: 18, fontWeight: '800', color: colors.text },
+  xpPreview: {
+    backgroundColor: colors.accentLight,
+    borderRadius: 10, paddingHorizontal: 10, paddingVertical: 4,
+  },
+  xpPreviewText: { fontSize: 13, fontWeight: '800', color: colors.accent },
   label: {
-    fontSize: 12, fontWeight: '600', color: colors.textMuted,
+    fontSize: 11, fontWeight: '700', color: colors.textMuted,
     textTransform: 'uppercase', letterSpacing: 0.5,
-    marginBottom: 8, marginTop: 12,
+    marginBottom: 8, marginTop: 14,
   },
   input: {
-    backgroundColor: colors.bg,
-    borderWidth: 1.5, borderColor: colors.border,
-    borderRadius: 12, padding: 12,
-    fontSize: 14, color: colors.text,
+    backgroundColor: colors.bg, borderWidth: 1.5,
+    borderColor: colors.border, borderRadius: 12,
+    padding: 12, fontSize: 14, color: colors.text,
   },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: {
@@ -178,12 +182,14 @@ const styles = StyleSheet.create({
   },
   chipSel: { backgroundColor: colors.primaryLight, borderColor: colors.primary },
   chipText: { fontSize: 13, color: colors.text },
-  chipTextSel: { color: colors.primary, fontWeight: '600' },
+  chipTextSel: { color: colors.primary, fontWeight: '700' },
+  playerNum: { fontSize: 10, color: colors.textMuted },
   switchRow: {
     flexDirection: 'row', alignItems: 'center',
     justifyContent: 'space-between', marginTop: 16,
   },
-  switchLabel: { fontSize: 14, color: colors.text },
+  switchLabel: { fontSize: 14, color: colors.text, fontWeight: '600' },
+  switchSub: { fontSize: 11, color: colors.textMuted, marginTop: 2 },
   btn: {
     backgroundColor: colors.primary, borderRadius: 14,
     padding: 14, alignItems: 'center', marginTop: 20,

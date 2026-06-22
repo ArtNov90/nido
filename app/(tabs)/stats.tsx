@@ -1,158 +1,115 @@
-import {
-  View, Text, ScrollView, StyleSheet, SafeAreaView,
-} from 'react-native';
-import Svg, { Circle, Polyline, Line, Text as SvgText } from 'react-native-svg';
+import { View, Text, ScrollView, StyleSheet, SafeAreaView } from 'react-native';
 import { colors, CATEGORY_EMOJI } from '../../lib/colors';
 import { useHousehold } from '../../store/useHousehold';
-import { Category } from '../../lib/types';
+import { getLevel, XP_QUEST, XP_INVISIBLE } from '../../lib/types';
 
-export default function StatsScreen() {
+export default function ScoresScreen() {
   const tasks = useHousehold((s) => s.tasks);
+  const household = useHousehold((s) => s.household);
   const getWeeklyStats = useHousehold((s) => s.getWeeklyStats);
 
   const stats = getWeeklyStats();
-  const { members, totalTasks, completedTasks, overdueTasks, invisibleTasks, isBalanced } = stats;
 
-  // Comptage par catégorie
   const byCat = tasks.reduce<Record<string, number>>((acc, t) => {
     acc[t.category] = (acc[t.category] ?? 0) + 1;
     return acc;
   }, {});
   const sortedCats = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
 
-  // Couleurs des membres pour le donut
-  const memberColors = [colors.red, colors.green, colors.orange, colors.primary];
-
-  // Donut SVG simplifié
-  const R = 40;
-  const CX = 55;
-  const CY = 55;
-  const circumference = 2 * Math.PI * R;
-
-  let offset = 0;
-  const arcs = members.map((ms, i) => {
-    const dash = (ms.loadPercent / 100) * circumference;
-    const gap = circumference - dash;
-    const strokeDashoffset = circumference * 0.25 - offset; // rotate -90°
-    const arc = { dash, gap, strokeDashoffset: -offset, color: memberColors[i % memberColors.length] };
-    offset += dash;
-    return arc;
-  });
-
-  const badgeStyle = (pct: number) => ({
-    ...styles.badge,
-    backgroundColor: pct > 60 ? '#FFE6ED' : pct > 45 ? '#FFF0E6' : '#E8F8F0',
-  });
-  const badgeTextStyle = (pct: number) => ({
-    ...styles.badgeText,
-    color: pct > 60 ? colors.red : pct > 45 ? colors.orange : colors.green,
-  });
-
   return (
     <SafeAreaView style={styles.safe}>
       <ScrollView showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
-          <Text style={styles.title}>📊 Tableau de bord</Text>
-          <Text style={styles.sub}>Analyse de la charge mentale</Text>
+          <Text style={styles.title}>🏆 Scores</Text>
+          <Text style={styles.sub}>Progression de l'équipe</Text>
         </View>
 
-        {/* Donut */}
-        <View style={styles.card}>
-          <Text style={styles.cardTitle}>Charge totale — semaine</Text>
-          <View style={styles.donutWrap}>
-            <Svg width={110} height={110} viewBox="0 0 110 110">
-              {/* Track */}
-              <Circle cx={CX} cy={CY} r={R} fill="none" stroke={colors.border} strokeWidth={18} />
-              {/* Arcs par membre */}
-              {arcs.map((arc, i) => (
-                <Circle
-                  key={i}
-                  cx={CX} cy={CY} r={R}
-                  fill="none"
-                  stroke={arc.color}
-                  strokeWidth={18}
-                  strokeDasharray={`${arc.dash} ${arc.gap}`}
-                  strokeDashoffset={arc.strokeDashoffset}
-                />
-              ))}
-              {/* Label centre */}
-              <SvgText x={CX} y={CY - 6} textAnchor="middle" fontSize={18} fontWeight="800" fill={colors.text}>
-                {members[0]?.loadPercent ?? 0}%
-              </SvgText>
-              <SvgText x={CX} y={CY + 10} textAnchor="middle" fontSize={11} fill={colors.textMuted}>
-                {members[0]?.member.name ?? ''}
-              </SvgText>
-            </Svg>
+        {/* Player levels */}
+        {household?.members.map((member, i) => {
+          const level = getLevel(member.xp ?? 0);
+          const memberStat = stats.members.find((ms) => ms.member.id === member.id);
+          const xpToNext = level.next ? level.next.min - member.xp : 0;
 
-            <View style={styles.legend}>
-              {members.map((ms, i) => (
-                <View key={ms.member.id} style={styles.legendItem}>
-                  <View style={[styles.legendDot, { backgroundColor: memberColors[i % memberColors.length] }]} />
-                  <Text style={styles.legendName}>{ms.member.name}</Text>
-                  <Text style={styles.legendPct}>{ms.loadPercent}%</Text>
+          return (
+            <View key={member.id} style={styles.card}>
+              <View style={styles.playerHeader}>
+                <Text style={styles.playerEmoji}>{member.emoji}</Text>
+                <View style={styles.playerInfo}>
+                  <View style={styles.playerNameRow}>
+                    <Text style={styles.playerBadge}>P{i + 1}</Text>
+                    <Text style={styles.playerName}>{member.name}</Text>
+                  </View>
+                  <View style={styles.levelRow}>
+                    <Text style={styles.levelEmoji}>{level.emoji}</Text>
+                    <Text style={styles.levelTitle}>Lv.{level.number} — {level.title}</Text>
+                  </View>
                 </View>
-              ))}
-              <View style={styles.legendItem}>
-                <View style={[styles.legendDot, { backgroundColor: colors.orange }]} />
-                <Text style={styles.legendName}>🧠 Invisible</Text>
-                <Text style={styles.legendPct}>
-                  {totalTasks > 0 ? Math.round((invisibleTasks / totalTasks) * 100) : 0}%
-                </Text>
+                <Text style={styles.xpTotal}>{member.xp} XP</Text>
+              </View>
+
+              <View style={styles.xpTrack}>
+                <View style={[styles.xpFill, { width: `${level.progress}%` }]} />
+              </View>
+              <Text style={styles.xpSub}>
+                {level.next
+                  ? `${xpToNext} XP pour atteindre ${level.next.emoji} ${level.next.title}`
+                  : '🎉 Niveau maximum atteint !'}
+              </Text>
+
+              <View style={styles.statRow}>
+                <View style={styles.statItem}>
+                  <Text style={styles.statNum}>{memberStat?.total ?? 0}</Text>
+                  <Text style={styles.statLabel}>quêtes/semaine</Text>
+                </View>
+                <View style={styles.statItem}>
+                  <Text style={styles.statNum}>{memberStat?.completed ?? 0}</Text>
+                  <Text style={styles.statLabel}>réussies</Text>
+                </View>
+                <View style={styles.statItem}>
+                  <Text style={styles.statNum}>{memberStat?.invisible ?? 0}</Text>
+                  <Text style={styles.statLabel}>🧠 invisibles</Text>
+                </View>
               </View>
             </View>
+          );
+        })}
+
+        {/* Équilibre */}
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>Équilibre de l'équipe</Text>
+          {stats.members.map((ms) => (
+            <View key={ms.member.id} style={styles.balanceRow}>
+              <Text style={styles.balanceName}>{ms.member.emoji} {ms.member.name}</Text>
+              <View style={styles.balanceTrack}>
+                <View style={[
+                  styles.balanceFill,
+                  {
+                    width: `${ms.loadPercent}%`,
+                    backgroundColor: ms.loadPercent > 60 ? colors.red : ms.loadPercent > 45 ? colors.orange : colors.green,
+                  },
+                ]} />
+              </View>
+              <Text style={styles.balancePct}>{ms.loadPercent}%</Text>
+            </View>
+          ))}
+          <View style={[styles.badge, stats.isBalanced ? styles.badgeGood : styles.badgeWarn]}>
+            <Text style={[styles.badgeText, stats.isBalanced ? styles.badgeTextGood : styles.badgeTextWarn]}>
+              {stats.isBalanced ? '⚖️ Équilibré' : '⚠️ Déséquilibré'}
+            </Text>
           </View>
         </View>
 
-        {/* Indicateurs */}
+        {/* XP info */}
         <View style={styles.card}>
-          <Text style={styles.cardTitle}>Indicateurs clés</Text>
-
-          {[
-            {
-              label: 'Équilibre global',
-              render: () => (
-                <View style={badgeStyle(isBalanced ? 0 : 70)}>
-                  <Text style={badgeTextStyle(isBalanced ? 0 : 70)}>
-                    {isBalanced ? 'Équilibré ✓' : 'Déséquilibré'}
-                  </Text>
-                </View>
-              ),
-            },
-            ...members.map((ms) => ({
-              label: `Charge invisible (${ms.member.name})`,
-              render: () => {
-                const invisPct = ms.total > 0 ? Math.round((ms.invisible / ms.total) * 100) : 0;
-                return (
-                  <View style={badgeStyle(invisPct > 35 ? 70 : 0)}>
-                    <Text style={badgeTextStyle(invisPct > 35 ? 70 : 0)}>
-                      {invisPct}% {invisPct > 35 ? '— Élevée' : '— OK'}
-                    </Text>
-                  </View>
-                );
-              },
-            })),
-            {
-              label: 'Tâches complétées',
-              render: () => (
-                <Text style={styles.statVal}>{completedTasks} / {totalTasks}</Text>
-              ),
-            },
-            {
-              label: 'En retard',
-              render: () => (
-                <View style={badgeStyle(overdueTasks > 0 ? 50 : 0)}>
-                  <Text style={badgeTextStyle(overdueTasks > 0 ? 50 : 0)}>
-                    {overdueTasks} tâche{overdueTasks !== 1 ? 's' : ''}
-                  </Text>
-                </View>
-              ),
-            },
-          ].map((row, i) => (
-            <View key={i} style={styles.statRow}>
-              <Text style={styles.statLabel}>{row.label}</Text>
-              {row.render()}
-            </View>
-          ))}
+          <Text style={styles.cardTitle}>Système XP</Text>
+          <View style={styles.xpInfoRow}>
+            <Text style={styles.xpInfoLabel}>⚔️ Quête normale</Text>
+            <Text style={styles.xpInfoVal}>+{XP_QUEST} XP</Text>
+          </View>
+          <View style={styles.xpInfoRow}>
+            <Text style={styles.xpInfoLabel}>🧠 Quête invisible</Text>
+            <Text style={styles.xpInfoVal}>+{XP_INVISIBLE} XP</Text>
+          </View>
         </View>
 
         {/* Par catégorie */}
@@ -160,11 +117,11 @@ export default function StatsScreen() {
           <View style={styles.card}>
             <Text style={styles.cardTitle}>Par catégorie</Text>
             {sortedCats.map(([cat, count]) => (
-              <View key={cat} style={styles.statRow}>
-                <Text style={styles.statLabel}>
+              <View key={cat} style={styles.xpInfoRow}>
+                <Text style={styles.xpInfoLabel}>
                   {CATEGORY_EMOJI[cat] ?? '📌'} {cat}
                 </Text>
-                <Text style={styles.statVal}>{count} tâche{count > 1 ? 's' : ''}</Text>
+                <Text style={styles.xpInfoVal}>{count} quête{count > 1 ? 's' : ''}</Text>
               </View>
             ))}
           </View>
@@ -179,30 +136,65 @@ export default function StatsScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   header: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 4 },
-  title: { fontSize: 26, fontWeight: '700', color: colors.text },
+  title: { fontSize: 26, fontWeight: '800', color: colors.text },
   sub: { fontSize: 13, color: colors.textMuted, marginTop: 2 },
   card: {
     backgroundColor: colors.card, borderRadius: 16,
-    padding: 16, marginHorizontal: 20, marginBottom: 12, marginTop: 8,
-    shadowColor: '#000', shadowOpacity: 0.05, shadowRadius: 8, elevation: 2,
+    padding: 16, marginHorizontal: 16, marginBottom: 12, marginTop: 8,
+    shadowColor: '#000', shadowOpacity: 0.04, shadowRadius: 8, elevation: 2,
+    borderWidth: 1, borderColor: colors.border,
   },
   cardTitle: {
-    fontSize: 13, fontWeight: '600', color: colors.textMuted,
+    fontSize: 12, fontWeight: '700', color: colors.textMuted,
     textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 12,
   },
-  donutWrap: { flexDirection: 'row', alignItems: 'center', gap: 16 },
-  legend: { flex: 1 },
-  legendItem: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 },
-  legendDot: { width: 10, height: 10, borderRadius: 5 },
-  legendName: { flex: 1, fontSize: 13, color: colors.text },
-  legendPct: { fontSize: 13, fontWeight: '700', color: colors.text },
-  statRow: {
-    flexDirection: 'row', justifyContent: 'space-between',
-    alignItems: 'center', paddingVertical: 10,
-    borderBottomWidth: 1, borderBottomColor: colors.border,
+  playerHeader: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 12 },
+  playerEmoji: { fontSize: 36 },
+  playerInfo: { flex: 1 },
+  playerNameRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  playerBadge: {
+    backgroundColor: colors.secondaryLight,
+    color: colors.secondary,
+    fontSize: 10, fontWeight: '800',
+    paddingHorizontal: 6, paddingVertical: 2,
+    borderRadius: 6,
   },
-  statLabel: { fontSize: 13, color: colors.textMuted, flex: 1 },
-  statVal: { fontSize: 14, fontWeight: '700', color: colors.text },
-  badge: { paddingHorizontal: 10, paddingVertical: 3, borderRadius: 99 },
-  badgeText: { fontSize: 11, fontWeight: '600' },
+  playerName: { fontSize: 16, fontWeight: '700', color: colors.text },
+  levelRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 },
+  levelEmoji: { fontSize: 13 },
+  levelTitle: { fontSize: 12, fontWeight: '600', color: colors.secondary },
+  xpTotal: { fontSize: 20, fontWeight: '800', color: colors.accent },
+  xpTrack: {
+    height: 8, backgroundColor: colors.border,
+    borderRadius: 99, overflow: 'hidden', marginBottom: 4,
+  },
+  xpFill: { height: '100%', backgroundColor: colors.accent, borderRadius: 99 },
+  xpSub: { fontSize: 11, color: colors.textMuted, marginBottom: 12 },
+  statRow: { flexDirection: 'row', gap: 8 },
+  statItem: {
+    flex: 1, backgroundColor: colors.bg,
+    borderRadius: 10, padding: 10, alignItems: 'center',
+  },
+  statNum: { fontSize: 20, fontWeight: '800', color: colors.primary },
+  statLabel: { fontSize: 10, color: colors.textMuted, marginTop: 2, textAlign: 'center' },
+  balanceRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 10 },
+  balanceName: { fontSize: 13, color: colors.text, width: 80 },
+  balanceTrack: {
+    flex: 1, height: 8,
+    backgroundColor: colors.border, borderRadius: 99, overflow: 'hidden',
+  },
+  balanceFill: { height: '100%', borderRadius: 99 },
+  balancePct: { fontSize: 12, fontWeight: '700', color: colors.text, width: 35, textAlign: 'right' },
+  badge: { alignSelf: 'flex-start', borderRadius: 99, paddingHorizontal: 12, paddingVertical: 4, marginTop: 4 },
+  badgeGood: { backgroundColor: '#E8F8F0' },
+  badgeWarn: { backgroundColor: '#FFF0E6' },
+  badgeText: { fontSize: 12, fontWeight: '700' },
+  badgeTextGood: { color: colors.green },
+  badgeTextWarn: { color: colors.orange },
+  xpInfoRow: {
+    flexDirection: 'row', justifyContent: 'space-between',
+    paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: colors.border,
+  },
+  xpInfoLabel: { fontSize: 13, color: colors.text },
+  xpInfoVal: { fontSize: 13, fontWeight: '700', color: colors.accent },
 });

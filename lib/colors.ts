@@ -1,15 +1,18 @@
 export const colors = {
-  primary: '#6C63FF',
-  primaryLight: '#EEF0FF',
-  secondary: '#FF6584',
-  bg: '#F7F8FC',
+  primary: '#FF6B9D',
+  primaryLight: '#FFE4EF',
+  secondary: '#A855F7',
+  secondaryLight: '#F3E8FF',
+  accent: '#FBBF24',
+  accentLight: '#FEF9E7',
+  bg: '#FFF5FB',
   card: '#FFFFFF',
-  text: '#1A1D2E',
-  textMuted: '#8C8FA5',
-  border: '#E8EAF2',
-  green: '#4CAF82',
-  orange: '#FF9B44',
-  red: '#FF6584',
+  text: '#2D1B69',
+  textMuted: '#9B7DB8',
+  border: '#F0E0F0',
+  green: '#10B981',
+  orange: '#F59E0B',
+  red: '#F43F5E',
 } as const;
 
 export const CATEGORY_EMOJI: Record<string, string> = {
