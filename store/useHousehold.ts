@@ -1,0 +1,192 @@
+import { create } from 'zustand';
+import { Task, Member, Household, WeeklyStats, MemberStats } from '../lib/types';
+import { supabase } from '../lib/supabase';
+import { startOfWeek, endOfWeek, isWithinInterval, parseISO, isPast } from 'date-fns';
+
+interface HouseholdState {
+  household: Household | null;
+  tasks: Task[];
+  loading: boolean;
+  initialized: boolean;
+  error: string | null;
+
+  // Actions
+  fetchHousehold: (userId: string) => Promise<void>;
+  fetchTasks: () => Promise<void>;
+  addTask: (task: Omit<Task, 'id' | 'created_at'>) => Promise<void>;
+  toggleTask: (taskId: string) => Promise<void>;
+  deleteTask: (taskId: string) => Promise<void>;
+  reset: () => void;
+
+  // Computed (appelé dans les composants)
+  getWeeklyStats: () => WeeklyStats;
+  getTasksForDate: (date: Date) => Task[];
+}
+
+export const useHousehold = create<HouseholdState>((set, get) => ({
+  household: null,
+  tasks: [],
+  loading: false,
+  initialized: false,
+  error: null,
+
+  fetchHousehold: async (userId: string) => {
+    set({ loading: true, error: null });
+    try {
+      // Trouver le foyer de l'utilisateur via son membre
+      const { data: member, error: memberError } = await supabase
+        .from('members')
+        .select('*, households(*)')
+        .eq('user_id', userId)
+        .single();
+
+      if (memberError) throw memberError;
+
+      const { data: members, error: membersError } = await supabase
+        .from('members')
+        .select('*')
+        .eq('household_id', member.household_id);
+
+      if (membersError) throw membersError;
+
+      set({
+        household: {
+          id: member.household_id,
+          name: member.households.name,
+          members: members ?? [],
+        },
+        loading: false,
+        initialized: true,
+      });
+
+      await get().fetchTasks();
+    } catch (e: any) {
+      set({ error: e.message, loading: false, initialized: true });
+    }
+  },
+
+  fetchTasks: async () => {
+    const { household } = get();
+    if (!household) return;
+
+    const { data, error } = await supabase
+      .from('tasks')
+      .select('*')
+      .eq('household_id', household.id)
+      .order('due_date', { ascending: true });
+
+    if (error) {
+      set({ error: error.message });
+      return;
+    }
+
+    set({ tasks: data ?? [] });
+  },
+
+  addTask: async (task) => {
+    const { data, error } = await supabase
+      .from('tasks')
+      .insert([task])
+      .select()
+      .single();
+
+    if (error) {
+      set({ error: error.message });
+      return;
+    }
+
+    set((state) => ({ tasks: [...state.tasks, data] }));
+  },
+
+  toggleTask: async (taskId: string) => {
+    const task = get().tasks.find((t) => t.id === taskId);
+    if (!task) return;
+
+    const completed_at = task.completed_at ? null : new Date().toISOString();
+
+    const { error } = await supabase
+      .from('tasks')
+      .update({ completed_at })
+      .eq('id', taskId);
+
+    if (error) {
+      set({ error: error.message });
+      return;
+    }
+
+    set((state) => ({
+      tasks: state.tasks.map((t) =>
+        t.id === taskId ? { ...t, completed_at: completed_at ?? undefined } : t
+      ),
+    }));
+  },
+
+  reset: () => set({ household: null, tasks: [], initialized: false, error: null }),
+
+  deleteTask: async (taskId: string) => {
+    const { error } = await supabase.from('tasks').delete().eq('id', taskId);
+    if (error) {
+      set({ error: error.message });
+      return;
+    }
+    set((state) => ({ tasks: state.tasks.filter((t) => t.id !== taskId) }));
+  },
+
+  getWeeklyStats: (): WeeklyStats => {
+    const { household, tasks } = get();
+    if (!household) {
+      return {
+        members: [],
+        totalTasks: 0,
+        completedTasks: 0,
+        overdueTasks: 0,
+        invisibleTasks: 0,
+        isBalanced: true,
+      };
+    }
+
+    const now = new Date();
+    const weekStart = startOfWeek(now, { weekStartsOn: 1 });
+    const weekEnd = endOfWeek(now, { weekStartsOn: 1 });
+
+    const weekTasks = tasks.filter((t) => {
+      if (!t.due_date) return false;
+      return isWithinInterval(parseISO(t.due_date), { start: weekStart, end: weekEnd });
+    });
+
+    const total = weekTasks.length;
+
+    const memberStats: MemberStats[] = household.members.map((member) => {
+      const memberTasks = weekTasks.filter((t) => t.assigned_to === member.id);
+      const completed = memberTasks.filter((t) => !!t.completed_at).length;
+      const invisible = memberTasks.filter((t) => t.is_invisible).length;
+      return {
+        member,
+        total: memberTasks.length,
+        completed,
+        invisible,
+        loadPercent: total > 0 ? Math.round((memberTasks.length / total) * 100) : 0,
+      };
+    });
+
+    const overdue = weekTasks.filter(
+      (t) => !t.completed_at && t.due_date && isPast(parseISO(t.due_date))
+    ).length;
+
+    const isBalanced = memberStats.every((s) => s.loadPercent <= 60);
+
+    return {
+      members: memberStats,
+      totalTasks: total,
+      completedTasks: weekTasks.filter((t) => !!t.completed_at).length,
+      overdueTasks: overdue,
+      invisibleTasks: weekTasks.filter((t) => t.is_invisible).length,
+      isBalanced,
+    };
+  },
+
+  getTasksForDate: (date: Date): Task[] => {
+    const dateStr = date.toISOString().split('T')[0];
+    return get().tasks.filter((t) => t.due_date === dateStr);
+  },
+}));
