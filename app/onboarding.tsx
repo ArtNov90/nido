@@ -27,10 +27,14 @@ export default function OnboardingScreen() {
     setLoading(true);
     setError(null);
     try {
-      const { data: { user } } = await supabase.auth.getUser();
+      const { data: { session } } = await supabase.auth.getSession();
+      const user = session?.user;
       if (!user) throw new Error('Non authentifié');
 
-      const code = Math.random().toString(36).substring(2, 8).toUpperCase();
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      const arr = new Uint8Array(6);
+      crypto.getRandomValues(arr);
+      const code = Array.from(arr).map((b) => chars[b % chars.length]).join('');
 
       const { data: household, error: hErr } = await supabase
         .from('households')
@@ -48,10 +52,10 @@ export default function OnboardingScreen() {
 
       if (mErr) throw new Error(`Membre: ${mErr.message}`);
 
-      // Hydrater le store directement sans re-requêter Supabase
       setHousehold({
         id: household.id,
         name: household.name,
+        invite_code: code,
         members: [{ ...member, xp: 0 }],
       });
     } catch (e: any) {
@@ -66,7 +70,8 @@ export default function OnboardingScreen() {
     setLoading(true);
     setError(null);
     try {
-      const { data: { user } } = await supabase.auth.getUser();
+      const { data: { session } } = await supabase.auth.getSession();
+      const user = session?.user;
       if (!user) throw new Error('Non authentifié');
 
       const { data: household, error: hErr } = await supabase
@@ -76,6 +81,15 @@ export default function OnboardingScreen() {
         .single();
 
       if (hErr || !household) throw new Error('Code incorrect ou introuvable');
+
+      const { data: existing } = await supabase
+        .from('members')
+        .select('id')
+        .eq('user_id', user.id)
+        .eq('household_id', household.id)
+        .maybeSingle();
+
+      if (existing) throw new Error('Tu es déjà membre de cette équipe');
 
       const { data: member, error: mErr } = await supabase
         .from('members')

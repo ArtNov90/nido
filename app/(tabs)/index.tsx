@@ -1,7 +1,8 @@
-import { useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet, SafeAreaView } from 'react-native';
+import { useState, useMemo } from 'react';
+import { View, Text, ScrollView, TouchableOpacity, StyleSheet, SafeAreaView, Share, Platform } from 'react-native';
 import { colors } from '../../lib/colors';
 import { useHousehold } from '../../store/useHousehold';
+import { supabase } from '../../lib/supabase';
 import { TaskItem } from '../../components/TaskItem';
 import { PlayerCard } from '../../components/LoadBar';
 import { InsightCard } from '../../components/InsightCard';
@@ -15,10 +16,21 @@ export default function HomeScreen() {
   const getWeeklyStats = useHousehold((s) => s.getWeeklyStats);
 
   const stats = getWeeklyStats();
-  const todayStr = new Date().toISOString().split('T')[0];
-  const todayTasks = tasks
-    .filter((t) => t.due_date === todayStr && !t.completed_at)
-    .slice(0, 4);
+
+  const shareCode = async () => {
+    if (!household?.invite_code) return;
+    if (Platform.OS === 'web') {
+      await navigator.clipboard.writeText(household.invite_code);
+      alert(`Code copié : ${household.invite_code}`);
+    } else {
+      await Share.share({ message: `Rejoins mon équipe Nido avec le code : ${household.invite_code}` });
+    }
+  };
+  const todayStr = useMemo(() => new Date().toISOString().split('T')[0], []);
+  const todayTasks = useMemo(
+    () => tasks.filter((t) => t.due_date === todayStr && !t.completed_at).slice(0, 4),
+    [tasks, todayStr]
+  );
 
   return (
     <SafeAreaView style={styles.safe}>
@@ -27,10 +39,13 @@ export default function HomeScreen() {
         {/* Header */}
         <View style={styles.header}>
           <Text style={styles.logo}>🎮</Text>
-          <View>
+          <View style={{ flex: 1 }}>
             <Text style={styles.title}>Nido</Text>
             <Text style={styles.sub}>{household?.name} · cette semaine</Text>
           </View>
+          <TouchableOpacity onPress={() => supabase.auth.signOut()} style={styles.logoutBtn}>
+            <Text style={styles.logoutText}>⎋</Text>
+          </TouchableOpacity>
         </View>
 
         {/* Player cards */}
@@ -70,6 +85,18 @@ export default function HomeScreen() {
             ))}
           </View>
         </View>
+
+        {/* Code d'invitation */}
+        {household?.invite_code && household.members.length < 2 && (
+          <TouchableOpacity style={styles.inviteCard} onPress={shareCode}>
+            <View style={styles.inviteLeft}>
+              <Text style={styles.inviteLabel}>INVITER P2</Text>
+              <Text style={styles.inviteCode}>{household.invite_code}</Text>
+              <Text style={styles.inviteSub}>Appuie pour copier le code</Text>
+            </View>
+            <Text style={styles.inviteIcon}>🔗</Text>
+          </TouchableOpacity>
+        )}
 
         {/* Quêtes du jour */}
         {todayTasks.length > 0 && (
@@ -135,4 +162,27 @@ const styles = StyleSheet.create({
     shadowRadius: 12, elevation: 8,
   },
   fabText: { fontSize: 28, color: 'white', lineHeight: 34 },
+  inviteCard: {
+    backgroundColor: colors.accentLight,
+    borderRadius: 14, padding: 16, marginBottom: 12,
+    flexDirection: 'row', alignItems: 'center',
+    borderWidth: 2, borderColor: colors.accent,
+  },
+  inviteLeft: { flex: 1 },
+  inviteLabel: {
+    fontSize: 10, fontWeight: '800',
+    color: colors.textMuted, letterSpacing: 2, marginBottom: 4,
+  },
+  inviteCode: {
+    fontSize: 28, fontWeight: '900',
+    color: colors.text, letterSpacing: 6,
+  },
+  inviteSub: { fontSize: 11, color: colors.textMuted, marginTop: 4 },
+  inviteIcon: { fontSize: 32 },
+  logoutBtn: {
+    width: 36, height: 36, borderRadius: 10,
+    backgroundColor: colors.secondaryLight,
+    alignItems: 'center', justifyContent: 'center',
+  },
+  logoutText: { fontSize: 18, color: colors.secondary },
 });

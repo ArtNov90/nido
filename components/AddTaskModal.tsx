@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Modal, View, Text, TextInput, TouchableOpacity,
   ScrollView, Switch, StyleSheet, KeyboardAvoidingView, Platform,
@@ -21,7 +21,13 @@ export function AddTaskModal({ visible, onClose }: Props) {
   const addTask = useHousehold((s) => s.addTask);
 
   const [title, setTitle] = useState('');
-  const [assignedTo, setAssignedTo] = useState(household?.members[0]?.id ?? '');
+  const [assignedTo, setAssignedTo] = useState('');
+
+  useEffect(() => {
+    if (!assignedTo && household?.members[0]) {
+      setAssignedTo(household.members[0].id);
+    }
+  }, [household?.members.length]);
   const [category, setCategory] = useState<Category>('Maison');
   const [isInvisible, setIsInvisible] = useState(false);
   const [dueDate, setDueDate] = useState(new Date().toISOString().split('T')[0]);

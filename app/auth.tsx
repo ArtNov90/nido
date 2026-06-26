@@ -16,6 +16,14 @@ export default function AuthScreen() {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
 
+  const friendlyError = (msg: string) => {
+    if (msg.includes('Invalid login credentials')) return 'Email ou mot de passe incorrect';
+    if (msg.includes('not confirmed')) return 'Confirme ton email avant de te connecter';
+    if (msg.includes('already registered')) return 'Cet email est déjà utilisé, connecte-toi';
+    if (msg.includes('Password should be')) return 'Mot de passe trop court (6 caractères min.)';
+    return msg;
+  };
+
   const handleSubmit = async () => {
     if (!email || !password) return;
     setLoading(true);
@@ -26,7 +34,7 @@ export default function AuthScreen() {
       : await supabase.auth.signUp({ email, password });
 
     if (error) {
-      setError(error.message);
+      setError(friendlyError(error.message));
     } else if (mode === 'signup') {
       setSuccess(true);
     }
@@ -46,9 +54,9 @@ export default function AuthScreen() {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <View style={styles.inner}>
-          <Text style={styles.logo}>🧠</Text>
-          <Text style={styles.title}>Charge Mentale</Text>
-          <Text style={styles.sub}>Visualise et rééquilibre{'\n'}la charge de ton équipe</Text>
+          <Text style={styles.logo}>🏠</Text>
+          <Text style={styles.title}>Nido</Text>
+          <Text style={styles.sub}>Gère les quêtes de ton équipe{'\n'}et monte en niveau ensemble</Text>
 
           <View style={styles.card}>
             <View style={styles.toggle}>

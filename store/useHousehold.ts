@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { Task, Member, Household, WeeklyStats, MemberStats, XP_QUEST, XP_INVISIBLE } from '../lib/types';
 import { supabase } from '../lib/supabase';
-import { startOfWeek, endOfWeek, isWithinInterval, parseISO, isPast } from 'date-fns';
+import { startOfWeek, endOfWeek, isWithinInterval, parseISO, startOfDay } from 'date-fns';
 
 interface HouseholdState {
   household: Household | null;
@@ -38,7 +38,14 @@ export const useHousehold = create<HouseholdState>((set, get) => ({
         .eq('user_id', userId)
         .single();
 
-      if (memberError) throw memberError;
+      if (memberError) {
+        // PGRST116 = no rows found → user has no team yet, not an error
+        if (memberError.code === 'PGRST116') {
+          set({ loading: false, initialized: true });
+          return;
+        }
+        throw memberError;
+      }
 
       const { data: members, error: membersError } = await supabase
         .from('members')
@@ -51,13 +58,14 @@ export const useHousehold = create<HouseholdState>((set, get) => ({
         household: {
           id: member.household_id,
           name: member.households.name,
+          invite_code: member.households.invite_code ?? undefined,
           members: (members ?? []).map((m) => ({ ...m, xp: m.xp ?? 0 })),
         },
         loading: false,
         initialized: true,
       });
 
-      await get().fetchTasks();
+      await get().fetchTasks(); // tasks dépendent du household, doit être après le set
     } catch (e: any) {
       set({ error: e.message, loading: false, initialized: true });
     }
@@ -92,32 +100,28 @@ export const useHousehold = create<HouseholdState>((set, get) => ({
     const task = get().tasks.find((t) => t.id === taskId);
     if (!task) return;
 
-    const completed_at = task.completed_at ? null : new Date().toISOString();
+    const wasCompleted = !!task.completed_at;
+    const completed_at = wasCompleted ? null : new Date().toISOString();
+    const xpGain = task.is_invisible ? XP_INVISIBLE : XP_QUEST;
+    const xpDelta = wasCompleted ? -xpGain : xpGain;
 
-    const { error } = await supabase
-      .from('tasks')
-      .update({ completed_at })
-      .eq('id', taskId);
-
-    if (error) { set({ error: error.message }); return; }
-
-    // Récompense XP à la complétion (pas à la décomplétion)
-    if (completed_at) {
-      const xpGain = task.is_invisible ? XP_INVISIBLE : XP_QUEST;
-      const member = get().household?.members.find((m) => m.id === task.assigned_to);
-      if (member) {
-        const newXp = (member.xp ?? 0) + xpGain;
-        await supabase.from('members').update({ xp: newXp }).eq('id', member.id);
-        set((state) => ({
-          household: state.household ? {
-            ...state.household,
-            members: state.household.members.map((m) =>
-              m.id === member.id ? { ...m, xp: newXp } : m
-            ),
-          } : null,
-        }));
-      }
+    const member = get().household?.members.find((m) => m.id === task.assigned_to);
+    if (member) {
+      const newXp = Math.max(0, (member.xp ?? 0) + xpDelta);
+      const { error: xpErr } = await supabase.from('members').update({ xp: newXp }).eq('id', member.id);
+      if (xpErr) { set({ error: xpErr.message }); return; }
+      set((state) => ({
+        household: state.household ? {
+          ...state.household,
+          members: state.household.members.map((m) =>
+            m.id === member.id ? { ...m, xp: newXp } : m
+          ),
+        } : null,
+      }));
     }
+
+    const { error } = await supabase.from('tasks').update({ completed_at }).eq('id', taskId);
+    if (error) { set({ error: error.message }); return; }
 
     set((state) => ({
       tasks: state.tasks.map((t) =>
@@ -167,9 +171,11 @@ export const useHousehold = create<HouseholdState>((set, get) => ({
       };
     });
 
-    const overdue = weekTasks.filter(
-      (t) => !t.completed_at && t.due_date && isPast(parseISO(t.due_date))
-    ).length;
+    const today = startOfDay(now);
+    const overdue = weekTasks.filter((t) => {
+      if (t.completed_at || !t.due_date) return false;
+      return startOfDay(parseISO(t.due_date)) < today;
+    }).length;
 
     return {
       members: memberStats,

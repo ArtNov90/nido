@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { View, Text, ScrollView, StyleSheet, SafeAreaView } from 'react-native';
 import { colors, CATEGORY_EMOJI } from '../../lib/colors';
 import { useHousehold } from '../../store/useHousehold';
@@ -10,11 +11,13 @@ export default function ScoresScreen() {
 
   const stats = getWeeklyStats();
 
-  const byCat = tasks.reduce<Record<string, number>>((acc, t) => {
-    acc[t.category] = (acc[t.category] ?? 0) + 1;
-    return acc;
-  }, {});
-  const sortedCats = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+  const sortedCats = useMemo(() => {
+    const byCat = tasks.reduce<Record<string, number>>((acc, t) => {
+      acc[t.category] = (acc[t.category] ?? 0) + 1;
+      return acc;
+    }, {});
+    return Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+  }, [tasks]);
 
   return (
     <SafeAreaView style={styles.safe}>
