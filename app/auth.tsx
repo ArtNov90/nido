@@ -5,6 +5,7 @@ import {
 } from 'react-native';
 import { colors } from '../lib/colors';
 import { supabase } from '../lib/supabase';
+import NidoLogo from '../components/NidoLogo';
 
 type Mode = 'login' | 'signup';
 
@@ -54,8 +55,7 @@ export default function AuthScreen() {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <View style={styles.inner}>
-          <Text style={styles.logo}>🏠</Text>
-          <Text style={styles.title}>Nido</Text>
+          <NidoLogo size={220} />
           <Text style={styles.sub}>Gère les quêtes de ton équipe{'\n'}et monte en niveau ensemble</Text>
 
           <View style={styles.card}>
@@ -130,18 +130,18 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   flex: { flex: 1 },
   inner: {
-    flex: 1, justifyContent: 'center',
+    flex: 1, justifyContent: 'center', alignItems: 'center',
     paddingHorizontal: 24, paddingBottom: 40,
   },
-  logo: { fontSize: 56, textAlign: 'center', marginBottom: 12 },
-  title: { fontSize: 28, fontWeight: '800', color: colors.text, textAlign: 'center' },
+  title: { fontSize: 28, fontWeight: '800', color: colors.text, textAlign: 'center', marginTop: 12 },
   sub: {
     fontSize: 14, color: colors.textMuted, textAlign: 'center',
-    marginTop: 6, marginBottom: 32, lineHeight: 20,
+    marginTop: 6, marginBottom: 32, lineHeight: 20, width: '100%',
   },
   card: {
     backgroundColor: colors.card, borderRadius: 20, padding: 20,
     shadowColor: '#000', shadowOpacity: 0.06, shadowRadius: 12, elevation: 3,
+    width: '100%',
   },
   toggle: {
     flexDirection: 'row', backgroundColor: colors.bg,

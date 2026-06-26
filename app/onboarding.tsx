@@ -6,6 +6,7 @@ import {
 import { colors } from '../lib/colors';
 import { supabase } from '../lib/supabase';
 import { useHousehold } from '../store/useHousehold';
+import NidoLogo from '../components/NidoLogo';
 
 const EMOJIS = ['😊', '😎', '🦁', '🐼', '🌟', '🚀', '🌈', '🦋', '🌻', '🐉', '🎸', '🎯'];
 
@@ -116,8 +117,7 @@ export default function OnboardingScreen() {
     return (
       <SafeAreaView style={styles.safe}>
         <View style={styles.inner}>
-          <Text style={styles.logo}>🏠</Text>
-          <Text style={styles.title}>Ton équipe</Text>
+          <NidoLogo size={220} />
           <Text style={styles.sub}>Crée une nouvelle équipe ou rejoins celle de ton partenaire</Text>
 
           <TouchableOpacity style={styles.optionCard} onPress={() => setStep('create')}>
@@ -227,7 +227,7 @@ export default function OnboardingScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   inner: {
-    flexGrow: 1, justifyContent: 'center',
+    flexGrow: 1, justifyContent: 'center', alignItems: 'center',
     paddingHorizontal: 24, paddingVertical: 40,
   },
   back: { marginBottom: 16 },
@@ -236,12 +236,13 @@ const styles = StyleSheet.create({
   title: { fontSize: 26, fontWeight: '800', color: colors.text, textAlign: 'center', marginBottom: 8 },
   sub: {
     fontSize: 14, color: colors.textMuted, textAlign: 'center',
-    marginBottom: 32, lineHeight: 20,
+    marginBottom: 32, lineHeight: 20, width: '100%',
   },
   optionCard: {
     backgroundColor: colors.card, borderRadius: 16, padding: 18,
     flexDirection: 'row', alignItems: 'center', marginBottom: 12,
     shadowColor: '#000', shadowOpacity: 0.05, shadowRadius: 8, elevation: 2,
+    width: '100%',
   },
   optionIcon: { fontSize: 28, marginRight: 14 },
   optionText: { flex: 1 },
@@ -251,6 +252,7 @@ const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.card, borderRadius: 20, padding: 20,
     shadowColor: '#000', shadowOpacity: 0.06, shadowRadius: 12, elevation: 3,
+    width: '100%',
   },
   label: {
     fontSize: 12, fontWeight: '600', color: colors.textMuted,
