@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Member, getLevel } from '../lib/types';
 import { colors } from '../lib/colors';
 
@@ -6,16 +6,17 @@ interface Props {
   member: Member;
   playerIndex: number;
   questsThisWeek: number;
+  onPress?: () => void;
 }
 
-export function PlayerCard({ member, playerIndex, questsThisWeek }: Props) {
+export function PlayerCard({ member, playerIndex, questsThisWeek, onPress }: Props) {
   const level = getLevel(member.xp ?? 0);
   const xpDisplay = level.next
     ? `${member.xp} / ${level.next.min} XP`
     : `${member.xp} XP`;
 
   return (
-    <View style={styles.card}>
+    <TouchableOpacity style={styles.card} onPress={onPress} activeOpacity={onPress ? 0.7 : 1}>
       <View style={styles.playerBadge}>
         <Text style={styles.playerBadgeText}>P{playerIndex + 1}</Text>
       </View>
@@ -36,7 +37,8 @@ export function PlayerCard({ member, playerIndex, questsThisWeek }: Props) {
       <Text style={styles.quests}>
         {questsThisWeek} quête{questsThisWeek !== 1 ? 's' : ''}
       </Text>
-    </View>
+      {onPress && <Text style={styles.tap}>Voir le profil →</Text>}
+    </TouchableOpacity>
   );
 }
 
@@ -94,4 +96,5 @@ const styles = StyleSheet.create({
   },
   xpLabel: { fontSize: 10, color: colors.textMuted, marginBottom: 6 },
   quests: { fontSize: 11, color: colors.textMuted, textAlign: 'center' },
+  tap: { fontSize: 10, color: colors.primary, fontWeight: '700', marginTop: 8, letterSpacing: 0.3 },
 });

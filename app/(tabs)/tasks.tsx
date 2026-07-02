@@ -1,9 +1,12 @@
-import { useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet, SafeAreaView } from 'react-native';
+import { useState, useEffect } from 'react';
+import { View, Text, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useLocalSearchParams } from 'expo-router';
 import { colors } from '../../lib/colors';
 import { useHousehold } from '../../store/useHousehold';
 import { TaskItem } from '../../components/TaskItem';
 import { AddTaskModal } from '../../components/AddTaskModal';
+import { WeeklyPlanModal } from '../../components/WeeklyPlanModal';
 import { Task } from '../../lib/types';
 import { format, parseISO } from 'date-fns';
 import { fr } from 'date-fns/locale';
@@ -11,8 +14,15 @@ import { fr } from 'date-fns/locale';
 type Filter = 'Toutes' | 'Invisibles' | 'En retard' | string;
 
 export default function QuestsScreen() {
+  const { filter: paramFilter } = useLocalSearchParams<{ filter?: string }>();
   const [filter, setFilter] = useState<Filter>('Toutes');
   const [modalOpen, setModalOpen] = useState(false);
+  const [weeklyPlanOpen, setWeeklyPlanOpen] = useState(false);
+  const insets = useSafeAreaInsets();
+
+  useEffect(() => {
+    if (paramFilter) setFilter(paramFilter);
+  }, [paramFilter]);
 
   const household = useHousehold((s) => s.household);
   const tasks = useHousehold((s) => s.tasks);
@@ -20,12 +30,14 @@ export default function QuestsScreen() {
   const filters: Filter[] = [
     'Toutes',
     ...(household?.members.map((m) => m.name) ?? []),
+    'Réussies',
     'Invisibles',
     'En retard',
   ];
 
   const filtered = tasks.filter((t) => {
     if (filter === 'Toutes') return true;
+    if (filter === 'Réussies') return !!t.completed_at;
     if (filter === 'Invisibles') return t.is_invisible;
     if (filter === 'En retard') {
       const today = new Date().toISOString().split('T')[0];
@@ -52,8 +64,11 @@ export default function QuestsScreen() {
     }
   };
 
+  const fabBottom = insets.bottom + 24;
+  const fabPlanBottom = fabBottom + 62;
+
   return (
-    <SafeAreaView style={styles.safe}>
+    <View style={styles.safe}>
       <View style={styles.header}>
         <Text style={styles.title}>⚔️ Quêtes</Text>
         <Text style={styles.sub}>Toutes les quêtes de l'équipe</Text>
@@ -61,6 +76,7 @@ export default function QuestsScreen() {
 
       <ScrollView
         horizontal showsHorizontalScrollIndicator={false}
+        style={styles.filtersScroll}
         contentContainerStyle={styles.filtersRow}
       >
         {filters.map((f) => (
@@ -89,12 +105,17 @@ export default function QuestsScreen() {
         <View style={{ height: 100 }} />
       </ScrollView>
 
-      <TouchableOpacity style={styles.fab} onPress={() => setModalOpen(true)}>
+      <TouchableOpacity style={[styles.fabPlan, { bottom: fabPlanBottom }]} onPress={() => setWeeklyPlanOpen(true)}>
+        <Text style={styles.fabText}>📅</Text>
+      </TouchableOpacity>
+
+      <TouchableOpacity style={[styles.fab, { bottom: fabBottom }]} onPress={() => setModalOpen(true)}>
         <Text style={styles.fabText}>＋</Text>
       </TouchableOpacity>
 
       <AddTaskModal visible={modalOpen} onClose={() => setModalOpen(false)} />
-    </SafeAreaView>
+      <WeeklyPlanModal visible={weeklyPlanOpen} onClose={() => setWeeklyPlanOpen(false)} />
+    </View>
   );
 }
 
@@ -103,7 +124,8 @@ const styles = StyleSheet.create({
   header: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 4 },
   title: { fontSize: 26, fontWeight: '800', color: colors.text },
   sub: { fontSize: 13, color: colors.textMuted, marginTop: 2 },
-  filtersRow: { flexDirection: 'row', gap: 8, paddingHorizontal: 20, paddingVertical: 12 },
+  filtersScroll: { flexGrow: 0, flexShrink: 0 },
+  filtersRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 20, paddingVertical: 8 },
   chip: {
     paddingHorizontal: 14, paddingVertical: 6,
     borderRadius: 99, borderWidth: 1.5, borderColor: colors.border,
@@ -125,12 +147,21 @@ const styles = StyleSheet.create({
   },
   empty: { textAlign: 'center', color: colors.textMuted, fontSize: 15, marginTop: 60 },
   fab: {
-    position: 'absolute', right: 20, bottom: 90,
+    position: 'absolute', right: 20,
     width: 52, height: 52, borderRadius: 26,
     backgroundColor: colors.primary,
     alignItems: 'center', justifyContent: 'center',
     shadowColor: colors.primary, shadowOpacity: 0.4,
     shadowRadius: 12, elevation: 8,
   },
-  fabText: { fontSize: 28, color: 'white', lineHeight: 34 },
+  fabPlan: {
+    position: 'absolute', right: 20,
+    width: 46, height: 46, borderRadius: 23,
+    backgroundColor: colors.card,
+    borderWidth: 2, borderColor: colors.border,
+    alignItems: 'center', justifyContent: 'center',
+    shadowColor: colors.text, shadowOpacity: 0.1,
+    shadowRadius: 8, elevation: 4,
+  },
+  fabText: { fontSize: 22, lineHeight: 28 },
 });

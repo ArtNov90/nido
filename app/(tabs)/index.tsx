@@ -1,5 +1,7 @@
 import { useState, useMemo } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet, SafeAreaView, Share, Platform } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Share, Platform } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
 import { colors } from '../../lib/colors';
 import { useHousehold } from '../../store/useHousehold';
 import { supabase } from '../../lib/supabase';
@@ -7,9 +9,13 @@ import { TaskItem } from '../../components/TaskItem';
 import { PlayerCard } from '../../components/LoadBar';
 import { InsightCard } from '../../components/InsightCard';
 import { AddTaskModal } from '../../components/AddTaskModal';
+import { PlayerProfileModal } from '../../components/PlayerProfileModal';
+import { Member } from '../../lib/types';
 
 export default function HomeScreen() {
   const [modalOpen, setModalOpen] = useState(false);
+  const [profileMember, setProfileMember] = useState<{ member: Member; index: number } | null>(null);
+  const router = useRouter();
 
   const household = useHousehold((s) => s.household);
   const tasks = useHousehold((s) => s.tasks);
@@ -59,6 +65,7 @@ export default function HomeScreen() {
                   member={member}
                   playerIndex={i}
                   questsThisWeek={memberStat?.total ?? 0}
+                  onPress={() => setProfileMember({ member, index: i })}
                 />
               );
             })}
@@ -73,15 +80,19 @@ export default function HomeScreen() {
           <Text style={styles.cardTitle}>Cette semaine</Text>
           <View style={styles.summaryGrid}>
             {[
-              { num: stats.totalTasks,     label: '⚔️ Quêtes' },
-              { num: stats.completedTasks, label: '✅ Réussies' },
-              { num: stats.invisibleTasks, label: '🧠 Invisibles' },
-              { num: stats.overdueTasks,   label: '⏰ En retard' },
+              { num: stats.totalTasks,     label: '⚔️ Quêtes',     filter: 'Toutes' },
+              { num: stats.completedTasks, label: '✅ Réussies',    filter: 'Réussies' },
+              { num: stats.invisibleTasks, label: '🧠 Invisibles',  filter: 'Invisibles' },
+              { num: stats.overdueTasks,   label: '⏰ En retard',   filter: 'En retard' },
             ].map((item) => (
-              <View key={item.label} style={styles.summaryItem}>
+              <TouchableOpacity
+                key={item.label}
+                style={styles.summaryItem}
+                onPress={() => router.push({ pathname: '/tasks', params: { filter: item.filter } })}
+              >
                 <Text style={styles.summaryNum}>{item.num}</Text>
                 <Text style={styles.summaryLabel}>{item.label}</Text>
-              </View>
+              </TouchableOpacity>
             ))}
           </View>
         </View>
@@ -116,6 +127,12 @@ export default function HomeScreen() {
       </TouchableOpacity>
 
       <AddTaskModal visible={modalOpen} onClose={() => setModalOpen(false)} />
+      <PlayerProfileModal
+        visible={!!profileMember}
+        member={profileMember?.member ?? null}
+        playerIndex={profileMember?.index ?? 0}
+        onClose={() => setProfileMember(null)}
+      />
     </SafeAreaView>
   );
 }

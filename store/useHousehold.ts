@@ -1,11 +1,18 @@
 import { create } from 'zustand';
-import { Task, Member, Household, WeeklyStats, MemberStats, XP_QUEST, XP_INVISIBLE } from '../lib/types';
+import { Task, Member, Household, WeeklyStats, MemberStats, TaskTemplate, XP_QUEST, XP_INVISIBLE } from '../lib/types';
 import { supabase } from '../lib/supabase';
-import { startOfWeek, endOfWeek, isWithinInterval, parseISO, startOfDay } from 'date-fns';
+import { startOfWeek, endOfWeek, isWithinInterval, parseISO, startOfDay, addDays, format } from 'date-fns';
+
+export interface WeeklyPlanEntry {
+  template: TaskTemplate;
+  assigned_to: string;
+  dayOfWeek: number; // 0=Lun … 6=Dim
+}
 
 interface HouseholdState {
   household: Household | null;
   tasks: Task[];
+  templates: TaskTemplate[];
   loading: boolean;
   initialized: boolean;
   error: string | null;
@@ -18,6 +25,11 @@ interface HouseholdState {
   reset: () => void;
   setHousehold: (household: Household) => void;
 
+  fetchTemplates: () => Promise<void>;
+  addTemplate: (t: Omit<TaskTemplate, 'id' | 'created_at'>) => Promise<void>;
+  deleteTemplate: (id: string) => Promise<void>;
+  generateWeeklyTasks: (entries: WeeklyPlanEntry[]) => Promise<void>;
+
   getWeeklyStats: () => WeeklyStats;
   getTasksForDate: (date: Date) => Task[];
 }
@@ -25,6 +37,7 @@ interface HouseholdState {
 export const useHousehold = create<HouseholdState>((set, get) => ({
   household: null,
   tasks: [],
+  templates: [],
   loading: false,
   initialized: false,
   error: null,
@@ -136,9 +149,54 @@ export const useHousehold = create<HouseholdState>((set, get) => ({
     set((state) => ({ tasks: state.tasks.filter((t) => t.id !== taskId) }));
   },
 
-  reset: () => set({ household: null, tasks: [], initialized: false, error: null }),
+  reset: () => set({ household: null, tasks: [], templates: [], initialized: false, error: null }),
 
   setHousehold: (household: Household) => set({ household, initialized: true }),
+
+  fetchTemplates: async () => {
+    const { household } = get();
+    if (!household) return;
+    const { data, error } = await supabase
+      .from('task_templates')
+      .select('*')
+      .eq('household_id', household.id)
+      .order('created_at', { ascending: true });
+    if (error) { set({ error: error.message }); return; }
+    set({ templates: data ?? [] });
+  },
+
+  addTemplate: async (t) => {
+    const { data, error } = await supabase
+      .from('task_templates')
+      .insert([t])
+      .select()
+      .single();
+    if (error) { set({ error: error.message }); return; }
+    set((state) => ({ templates: [...state.templates, data] }));
+  },
+
+  deleteTemplate: async (id) => {
+    const { error } = await supabase.from('task_templates').delete().eq('id', id);
+    if (error) { set({ error: error.message }); return; }
+    set((state) => ({ templates: state.templates.filter((t) => t.id !== id) }));
+  },
+
+  generateWeeklyTasks: async (entries) => {
+    const { household } = get();
+    if (!household) return;
+    const weekStart = startOfWeek(new Date(), { weekStartsOn: 1 });
+    const rows = entries.map(({ template, assigned_to, dayOfWeek }) => ({
+      household_id: household.id,
+      assigned_to,
+      title: template.title,
+      category: template.category,
+      is_invisible: template.is_invisible,
+      due_date: format(addDays(weekStart, dayOfWeek), 'yyyy-MM-dd'),
+    }));
+    const { data, error } = await supabase.from('tasks').insert(rows).select();
+    if (error) { set({ error: error.message }); return; }
+    set((state) => ({ tasks: [...state.tasks, ...(data ?? [])] }));
+  },
 
   getWeeklyStats: (): WeeklyStats => {
     const { household, tasks } = get();

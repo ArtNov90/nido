@@ -53,6 +53,15 @@ export interface WeeklyStats {
   isBalanced: boolean;
 }
 
+export interface TaskTemplate {
+  id: string;
+  household_id: string;
+  title: string;
+  category: Category;
+  is_invisible: boolean;
+  created_at: string;
+}
+
 // --- Système de niveaux ---
 
 export const LEVELS = [

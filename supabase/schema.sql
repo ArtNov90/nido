@@ -41,10 +41,23 @@ create table if not exists tasks (
 
 create index if not exists tasks_household_due_idx on tasks(household_id, due_date);
 
--- 4. ROW LEVEL SECURITY
+-- 4. TEMPLATES DE TÂCHES
+create table if not exists task_templates (
+  id uuid primary key default gen_random_uuid(),
+  household_id uuid not null references households(id) on delete cascade,
+  title text not null,
+  category text not null default 'Autre',
+  is_invisible boolean not null default false,
+  created_at timestamptz default now()
+);
+
+create index if not exists task_templates_household_idx on task_templates(household_id);
+
+-- 5. ROW LEVEL SECURITY
 alter table households enable row level security;
 alter table members enable row level security;
 alter table tasks enable row level security;
+alter table task_templates enable row level security;
 
 -- Membres : accès au foyer dont on fait partie
 create policy "household_member_access" on households
@@ -62,6 +75,11 @@ create policy "member_same_household" on members
   );
 
 create policy "task_same_household" on tasks
+  for all using (
+    household_id in (select household_id from members where user_id = auth.uid())
+  );
+
+create policy "template_same_household" on task_templates
   for all using (
     household_id in (select household_id from members where user_id = auth.uid())
   );
