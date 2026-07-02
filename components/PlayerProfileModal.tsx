@@ -193,11 +193,13 @@ const styles = StyleSheet.create({
   backdrop: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.4)' },
   sheet: {
     backgroundColor: colors.bg,
-    borderTopLeftRadius: 28, borderTopRightRadius: 28,
+    borderTopLeftRadius: 0, borderTopRightRadius: 0,
+    borderTopWidth: 3, borderLeftWidth: 3, borderRightWidth: 3,
+    borderColor: colors.border,
     padding: 20, paddingBottom: 40, maxHeight: '92%',
   },
   handle: {
-    width: 40, height: 4, borderRadius: 2,
+    width: 40, height: 4, borderRadius: 0,
     backgroundColor: colors.border, alignSelf: 'center', marginBottom: 20,
   },
   heroRow: { flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 20 },
@@ -205,9 +207,9 @@ const styles = StyleSheet.create({
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6 },
   heroName: { fontSize: 22, fontWeight: '900', color: colors.text },
   badge: {
-    backgroundColor: colors.secondaryLight, borderRadius: 6,
+    backgroundColor: colors.secondaryLight, borderRadius: 0,
     paddingHorizontal: 8, paddingVertical: 2,
-    borderWidth: 1, borderColor: colors.secondary,
+    borderWidth: 2, borderColor: colors.secondary,
   },
   badgeText: { fontSize: 11, fontWeight: '800', color: colors.secondary },
   levelRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
@@ -216,9 +218,11 @@ const styles = StyleSheet.create({
   levelNum: { fontSize: 12, color: colors.textMuted },
 
   card: {
-    backgroundColor: colors.card, borderRadius: 14,
+    backgroundColor: colors.card, borderRadius: 0,
     padding: 14, marginBottom: 12,
-    borderWidth: 1.5, borderColor: colors.border,
+    borderWidth: 3, borderColor: colors.border,
+    shadowColor: '#ec13a4', shadowOpacity: 1, shadowRadius: 0,
+    shadowOffset: { width: 3, height: 3 }, elevation: 4,
   },
   cardTitle: {
     fontSize: 10, fontWeight: '800', color: colors.textMuted,
@@ -230,14 +234,15 @@ const styles = StyleSheet.create({
   xpSub: { fontSize: 11, color: colors.textMuted, flexShrink: 1, textAlign: 'right' },
   xpTrack: {
     height: 8, backgroundColor: colors.border,
-    borderRadius: 99, overflow: 'hidden', marginBottom: 12,
+    borderRadius: 0, overflow: 'hidden', marginBottom: 12,
   },
-  xpFill: { height: '100%', backgroundColor: colors.accent, borderRadius: 99 },
+  xpFill: { height: '100%', backgroundColor: colors.accent, borderRadius: 0 },
   levelsRow: { flexDirection: 'row', justifyContent: 'space-between' },
   levelDot: {
-    width: 32, height: 32, borderRadius: 16,
+    width: 32, height: 32, borderRadius: 0,
     backgroundColor: colors.border,
     alignItems: 'center', justifyContent: 'center',
+    borderWidth: 2, borderColor: colors.border,
   },
   levelDotOn: { backgroundColor: colors.accentLight },
   levelDotEmoji: { fontSize: 16 },
@@ -245,9 +250,9 @@ const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   statBox: {
     flex: 1, minWidth: '45%',
-    backgroundColor: colors.bg, borderRadius: 10,
+    backgroundColor: colors.bg, borderRadius: 0,
     padding: 12, alignItems: 'center',
-    borderWidth: 1.5,
+    borderWidth: 2,
   },
   statNum: { fontSize: 24, fontWeight: '900' },
   statLabel: { fontSize: 10, color: colors.textMuted, marginTop: 2, letterSpacing: 0.5 },
@@ -262,8 +267,8 @@ const styles = StyleSheet.create({
   catRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 },
   catEmoji: { fontSize: 16, width: 22 },
   catName: { fontSize: 12, color: colors.text, width: 80 },
-  catBar: { flex: 1, height: 6, backgroundColor: colors.border, borderRadius: 99, overflow: 'hidden' },
-  catFill: { height: '100%', backgroundColor: colors.primary, borderRadius: 99 },
+  catBar: { flex: 1, height: 6, backgroundColor: colors.border, borderRadius: 0, overflow: 'hidden' },
+  catFill: { height: '100%', backgroundColor: colors.primary, borderRadius: 0 },
   catCount: { fontSize: 12, fontWeight: '700', color: colors.textMuted, width: 20, textAlign: 'right' },
 
   recentRow: {

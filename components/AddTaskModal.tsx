@@ -153,11 +153,13 @@ const styles = StyleSheet.create({
   backdrop: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.4)' },
   sheet: {
     backgroundColor: colors.card,
-    borderTopLeftRadius: 28, borderTopRightRadius: 28,
+    borderTopLeftRadius: 0, borderTopRightRadius: 0,
+    borderTopWidth: 3, borderLeftWidth: 3, borderRightWidth: 3,
+    borderColor: colors.border,
     padding: 20, paddingBottom: 40,
   },
   handle: {
-    width: 40, height: 4, borderRadius: 2,
+    width: 40, height: 4, borderRadius: 0,
     backgroundColor: colors.border,
     alignSelf: 'center', marginBottom: 16,
   },
@@ -168,7 +170,9 @@ const styles = StyleSheet.create({
   title: { fontSize: 18, fontWeight: '800', color: colors.text },
   xpPreview: {
     backgroundColor: colors.accentLight,
-    borderRadius: 10, paddingHorizontal: 10, paddingVertical: 4,
+    borderRadius: 0,
+    borderWidth: 2, borderColor: colors.border,
+    paddingHorizontal: 10, paddingVertical: 4,
   },
   xpPreviewText: { fontSize: 13, fontWeight: '800', color: colors.accent },
   label: {
@@ -177,14 +181,14 @@ const styles = StyleSheet.create({
     marginBottom: 8, marginTop: 14,
   },
   input: {
-    backgroundColor: colors.bg, borderWidth: 1.5,
-    borderColor: colors.border, borderRadius: 12,
+    backgroundColor: colors.bg, borderWidth: 2,
+    borderColor: colors.border, borderRadius: 0,
     padding: 12, fontSize: 14, color: colors.text,
   },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: {
     paddingHorizontal: 14, paddingVertical: 6,
-    borderRadius: 99, borderWidth: 1.5, borderColor: colors.border,
+    borderRadius: 0, borderWidth: 2, borderColor: colors.border,
   },
   chipSel: { backgroundColor: colors.primaryLight, borderColor: colors.primary },
   chipText: { fontSize: 13, color: colors.text },
@@ -197,7 +201,10 @@ const styles = StyleSheet.create({
   switchLabel: { fontSize: 14, color: colors.text, fontWeight: '600' },
   switchSub: { fontSize: 11, color: colors.textMuted, marginTop: 2 },
   btn: {
-    backgroundColor: colors.primary, borderRadius: 14,
+    backgroundColor: colors.primary, borderRadius: 0,
+    borderWidth: 3, borderColor: colors.border,
+    shadowColor: '#ec13a4', shadowOpacity: 1, shadowRadius: 0,
+    shadowOffset: { width: 3, height: 3 }, elevation: 4,
     padding: 14, alignItems: 'center', marginTop: 20,
   },
   btnDisabled: { opacity: 0.4 },

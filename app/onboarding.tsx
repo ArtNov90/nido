@@ -239,9 +239,11 @@ const styles = StyleSheet.create({
     marginBottom: 32, lineHeight: 20, width: '100%',
   },
   optionCard: {
-    backgroundColor: colors.card, borderRadius: 16, padding: 18,
+    backgroundColor: colors.card, borderRadius: 0, padding: 18,
     flexDirection: 'row', alignItems: 'center', marginBottom: 12,
-    shadowColor: '#000', shadowOpacity: 0.05, shadowRadius: 8, elevation: 2,
+    borderWidth: 3, borderColor: colors.border,
+    shadowColor: '#ec13a4', shadowOpacity: 1, shadowRadius: 0,
+    shadowOffset: { width: 3, height: 3 }, elevation: 4,
     width: '100%',
   },
   optionIcon: { fontSize: 28, marginRight: 14 },
@@ -250,8 +252,10 @@ const styles = StyleSheet.create({
   optionSub: { fontSize: 13, color: colors.textMuted, marginTop: 2 },
   chevron: { fontSize: 24, color: colors.textMuted },
   card: {
-    backgroundColor: colors.card, borderRadius: 20, padding: 20,
-    shadowColor: '#000', shadowOpacity: 0.06, shadowRadius: 12, elevation: 3,
+    backgroundColor: colors.card, borderRadius: 0, padding: 20,
+    borderWidth: 3, borderColor: colors.border,
+    shadowColor: '#ec13a4', shadowOpacity: 1, shadowRadius: 0,
+    shadowOffset: { width: 3, height: 3 }, elevation: 4,
     width: '100%',
   },
   label: {
@@ -260,8 +264,8 @@ const styles = StyleSheet.create({
     marginBottom: 8, marginTop: 16,
   },
   input: {
-    backgroundColor: colors.bg, borderWidth: 1.5,
-    borderColor: colors.border, borderRadius: 12,
+    backgroundColor: colors.bg, borderWidth: 2,
+    borderColor: colors.border, borderRadius: 0,
     padding: 14, fontSize: 14, color: colors.text,
   },
   codeInput: {
@@ -270,14 +274,17 @@ const styles = StyleSheet.create({
   },
   emojiGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   emojiBtn: {
-    width: 44, height: 44, borderRadius: 12,
-    backgroundColor: colors.bg, borderWidth: 1.5, borderColor: colors.border,
+    width: 44, height: 44, borderRadius: 0,
+    backgroundColor: colors.bg, borderWidth: 2, borderColor: colors.border,
     alignItems: 'center', justifyContent: 'center',
   },
   emojiBtnSel: { borderColor: colors.primary, backgroundColor: colors.primaryLight },
   emojiText: { fontSize: 22 },
   btn: {
-    backgroundColor: colors.primary, borderRadius: 14,
+    backgroundColor: colors.primary, borderRadius: 0,
+    borderWidth: 3, borderColor: colors.border,
+    shadowColor: '#ec13a4', shadowOpacity: 1, shadowRadius: 0,
+    shadowOffset: { width: 3, height: 3 }, elevation: 4,
     padding: 15, alignItems: 'center', marginTop: 20,
   },
   btnDisabled: { opacity: 0.4 },

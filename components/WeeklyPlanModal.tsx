@@ -204,11 +204,13 @@ const styles = StyleSheet.create({
   backdrop: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.4)' },
   sheet: {
     backgroundColor: colors.card,
-    borderTopLeftRadius: 28, borderTopRightRadius: 28,
+    borderTopLeftRadius: 0, borderTopRightRadius: 0,
+    borderTopWidth: 3, borderLeftWidth: 3, borderRightWidth: 3,
+    borderColor: colors.border,
     padding: 20, paddingBottom: 40, maxHeight: '92%',
   },
   handle: {
-    width: 40, height: 4, borderRadius: 2,
+    width: 40, height: 4, borderRadius: 0,
     backgroundColor: colors.border, alignSelf: 'center', marginBottom: 16,
   },
   headerRow: {
@@ -220,7 +222,8 @@ const styles = StyleSheet.create({
   emptyState: { alignItems: 'center', paddingVertical: 40 },
   emptyText: { fontSize: 14, color: colors.textMuted, marginBottom: 16 },
   createBtn: {
-    backgroundColor: colors.primaryLight, borderRadius: 12,
+    backgroundColor: colors.primaryLight, borderRadius: 0,
+    borderWidth: 2, borderColor: colors.border,
     paddingHorizontal: 20, paddingVertical: 10,
   },
   createBtnText: { color: colors.primary, fontWeight: '700', fontSize: 14 },
@@ -241,7 +244,7 @@ const styles = StyleSheet.create({
   rowDimmed: { opacity: 0.4 },
   checkRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   check: {
-    width: 20, height: 20, borderRadius: 6,
+    width: 20, height: 20, borderRadius: 0,
     borderWidth: 2, borderColor: colors.border,
     alignItems: 'center', justifyContent: 'center',
   },
@@ -252,7 +255,7 @@ const styles = StyleSheet.create({
   playerChips: { flexDirection: 'row', gap: 6, paddingLeft: 30 },
   pChip: {
     paddingHorizontal: 12, paddingVertical: 4,
-    borderRadius: 99, borderWidth: 1.5, borderColor: colors.border,
+    borderRadius: 0, borderWidth: 2, borderColor: colors.border,
   },
   pChipSel: { backgroundColor: colors.primaryLight, borderColor: colors.primary },
   pChipText: { fontSize: 12, color: colors.text, fontWeight: '600' },
@@ -261,13 +264,16 @@ const styles = StyleSheet.create({
   dayChips: { flexDirection: 'row', gap: 4 },
   dayChip: {
     paddingHorizontal: 8, paddingVertical: 3,
-    borderRadius: 99, borderWidth: 1.5, borderColor: colors.border,
+    borderRadius: 0, borderWidth: 2, borderColor: colors.border,
   },
   dayChipSel: { backgroundColor: colors.accentLight, borderColor: colors.accent },
   dayChipText: { fontSize: 11, color: colors.textMuted, fontWeight: '600' },
   dayChipTextSel: { color: colors.secondary, fontWeight: '700' },
   btn: {
-    backgroundColor: colors.primary, borderRadius: 14,
+    backgroundColor: colors.primary, borderRadius: 0,
+    borderWidth: 3, borderColor: colors.border,
+    shadowColor: '#ec13a4', shadowOpacity: 1, shadowRadius: 0,
+    shadowOffset: { width: 3, height: 3 }, elevation: 4,
     padding: 14, alignItems: 'center', marginTop: 16,
   },
   btnDisabled: { opacity: 0.4 },

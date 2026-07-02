@@ -45,13 +45,15 @@ export function InsightCard({ stats }: Props) {
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 14, padding: 14,
+    borderRadius: 0, padding: 14,
     flexDirection: 'row', alignItems: 'center',
     gap: 12, marginBottom: 12,
-    borderWidth: 2,
-    shadowOpacity: 0.06, shadowRadius: 8,
-    shadowOffset: { width: 1, height: 3 },
-    elevation: 3,
+    borderWidth: 3,
+    shadowColor: '#ec13a4',
+    shadowOpacity: 1,
+    shadowRadius: 0,
+    shadowOffset: { width: 3, height: 3 },
+    elevation: 4,
   },
   cardGood: {
     backgroundColor: '#F0F7F2',

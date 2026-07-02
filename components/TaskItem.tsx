@@ -67,7 +67,7 @@ const styles = StyleSheet.create({
   checkbox: {
     width: 24,
     height: 24,
-    borderRadius: 8,
+    borderRadius: 0,
     borderWidth: 2,
     borderColor: colors.border,
     alignItems: 'center',
@@ -84,7 +84,8 @@ const styles = StyleSheet.create({
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 5, marginTop: 4 },
   tag: {
     backgroundColor: colors.primaryLight,
-    borderRadius: 99, paddingHorizontal: 8, paddingVertical: 2,
+    borderRadius: 0, paddingHorizontal: 8, paddingVertical: 2,
+    borderWidth: 1, borderColor: colors.border,
   },
   tagText: { fontSize: 11, color: colors.primary, fontWeight: '500' },
   tagCat: { backgroundColor: '#FFF0E6' },
@@ -93,7 +94,9 @@ const styles = StyleSheet.create({
   tagInvisibleText: { fontSize: 11, color: colors.red, fontWeight: '500' },
   xpBadge: {
     backgroundColor: colors.accentLight,
-    borderRadius: 8, paddingHorizontal: 7, paddingVertical: 3,
+    borderRadius: 0,
+    borderWidth: 2, borderColor: colors.border,
+    paddingHorizontal: 7, paddingVertical: 3,
   },
   xpBadgeDone: { backgroundColor: '#E8F8F0' },
   xpText: { fontSize: 11, fontWeight: '700', color: colors.accent },

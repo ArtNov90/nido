@@ -1,18 +1,18 @@
 export const colors = {
-  primary: '#5B7F6A',       // vert forêt
-  primaryLight: '#E8F2EC',
-  secondary: '#C4773A',     // orange terre cuite
-  secondaryLight: '#F7EBD8',
-  accent: '#D4A843',        // or miel
-  accentLight: '#FDF3D0',
-  bg: '#FDF6E3',            // parchemin chaud
-  card: '#FFFDF6',          // blanc ivoire
-  text: '#2C1F10',          // encre brune
-  textMuted: '#9B8468',     // sépia doux
-  border: '#DDD0B3',        // parchemin
-  green: '#5B7F6A',
-  orange: '#C4773A',
-  red: '#B84C3C',
+  primary: '#5ed9f2',       // cyan arcade
+  primaryLight: '#0d3840',  // cyan sombre (états sélectionnés)
+  secondary: '#6839eb',     // violet
+  secondaryLight: '#2d1870', // violet sombre
+  accent: '#f5e612',        // jaune néon (XP/or)
+  accentLight: '#403800',   // jaune sombre
+  bg: '#341b5f',            // violet très sombre (fond)
+  card: '#4a2878',          // violet moyen (cards)
+  text: '#f0e8ff',          // blanc lavande
+  textMuted: '#b090d0',     // violet clair muted
+  border: '#ec13a4',        // rose chaud (bordures pixel)
+  green: '#5ed9f2',         // cyan = couleur positive
+  orange: '#f5e612',        // jaune = avertissement
+  red: '#ec13a4',           // rose = danger
 } as const;
 
 export const CATEGORY_EMOJI: Record<string, string> = {

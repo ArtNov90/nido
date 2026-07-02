@@ -2,11 +2,11 @@ import { Slot, useRouter, usePathname } from 'expo-router';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-const PRIMARY = '#5B7F6A';
-const MUTED = '#9B8468';
-const BG = '#FDF6E3';
-const CARD = '#FFFDF6';
-const BORDER = '#DDD0B3';
+const PRIMARY = '#2d7a3e';
+const MUTED = '#6a4020';
+const BG = '#e0d8b8';
+const CARD = '#ece4c4';
+const BORDER = '#281800';
 
 const TABS = [
   { path: '/',         label: 'Base',     emoji: '🏠' },
@@ -57,9 +57,9 @@ const styles = StyleSheet.create({
   tabBar: {
     flexDirection: 'row',
     backgroundColor: CARD,
-    borderBottomWidth: 1.5,
+    borderBottomWidth: 3,
     borderBottomColor: BORDER,
-    paddingHorizontal: 4,
+    paddingHorizontal: 0,
   },
   tab: {
     flex: 1,
@@ -78,10 +78,10 @@ const styles = StyleSheet.create({
   indicator: {
     position: 'absolute',
     bottom: 0,
-    left: 12,
-    right: 12,
-    height: 2.5,
-    borderRadius: 2,
+    left: 0,
+    right: 0,
+    height: 3,
+    borderRadius: 0,
     backgroundColor: PRIMARY,
   },
   content: { flex: 1, backgroundColor: BG },
